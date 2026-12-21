@@ -110,31 +110,31 @@ mkdir -p ~/.claude/skills
 ln -s /path/to/job-prep-skills/skills/mock-interview ~/.claude/skills/mock-interview
 ```
 
-### 3. Codex（`~/.codex/skills/`）
+### 3. Codex / 通用 Agent Skills（`~/.agents/skills/`）
 
 同时安装两个技能：
 
 ```bash
-mkdir -p ~/.codex/skills
-ln -s /path/to/job-prep-skills/skills/resume-writer ~/.codex/skills/resume-writer
-ln -s /path/to/job-prep-skills/skills/mock-interview ~/.codex/skills/mock-interview
+mkdir -p ~/.agents/skills
+ln -s /path/to/job-prep-skills/skills/resume-writer ~/.agents/skills/resume-writer
+ln -s /path/to/job-prep-skills/skills/mock-interview ~/.agents/skills/mock-interview
 ```
 
 仅安装写简历助手：
 
 ```bash
-mkdir -p ~/.codex/skills
-ln -s /path/to/job-prep-skills/skills/resume-writer ~/.codex/skills/resume-writer
+mkdir -p ~/.agents/skills
+ln -s /path/to/job-prep-skills/skills/resume-writer ~/.agents/skills/resume-writer
 ```
 
 仅安装模拟面试助手：
 
 ```bash
-mkdir -p ~/.codex/skills
-ln -s /path/to/job-prep-skills/skills/mock-interview ~/.codex/skills/mock-interview
+mkdir -p ~/.agents/skills
+ln -s /path/to/job-prep-skills/skills/mock-interview ~/.agents/skills/mock-interview
 ```
 
-安装后新开一个会话即可自动发现（也可在对话里直接提 `$resume-writer` 或 `$mock-interview`）。
+安装后新开一个会话即可自动发现（也可在对话里直接提 `$resume-writer` 或 `$mock-interview`）；如果你使用的是早期版本 Codex，把上面目标路径换成 `~/.codex/skills/` 即可。
 
 ### 4. Cursor（`~/.cursor/skills/`）
 
