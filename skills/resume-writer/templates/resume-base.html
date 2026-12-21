@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="{{LANG_ATTR}}" data-theme="{{THEME}}" data-density="normal">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{PAGE_TITLE}}</title>
+<style>
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", Georgia, "Times New Roman", serif;
+    --ink: #111827;
+    --ink-secondary: #374151;
+    --ink-muted: #6b7280;
+    --accent: #1e3a5f;
+    --accent-soft: #eef2f7;
+    --accent-warm: #c9a24d;
+    --page-bg: #ffffff;
+    --canvas-bg: #eef0f3;
+    --card-bg: #ffffff;
+    --border: #e5e7eb;
+    --border-light: #f1f3f5;
+    --sidebar-bg: #1b2838;
+    --sidebar-ink: #f8fafc;
+    --sidebar-muted: #cbd5e1;
+    --sidebar-subtle: #94a3b8;
+    --sidebar-accent: #7dd3fc;
+    --sidebar-border: rgba(255, 255, 255, 0.14);
+    --sidebar-tag-bg: rgba(255, 255, 255, 0.11);
+    --page-pad-y: 34px;
+    --page-pad-x: 42px;
+    --section-gap: 18px;
+    --entry-gap: 12px;
+    --font-body: 13px;
+    --line-body: 1.62;
+    --font-name: 26px;
+    --font-section: 13px;
+  }
+
+  html[data-density="compact"] {
+    --page-pad-y: 22px;
+    --page-pad-x: 34px;
+    --section-gap: 11px;
+    --entry-gap: 8px;
+    --font-body: 11.8px;
+    --line-body: 1.46;
+    --font-name: 22px;
+    --font-section: 12px;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--canvas-bg);
+    color: var(--ink);
+    font-size: var(--font-body);
+    line-height: var(--line-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  /* === VISUAL_THEMES_START === */
+  /* Floating Export & Edit Toolbar (hidden in print) */
+  .export-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: rgba(17, 24, 39, 0.94);
+    backdrop-filter: blur(10px);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .toolbar-btn {
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: transparent;
+    color: rgba(255, 255, 255, 0.9);
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .toolbar-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+
+  .toolbar-btn.active {
+    background: #eab308;
+    border-color: #eab308;
+    color: #111827;
+    font-weight: 600;
+  }
+
+  .toolbar-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .toolbar-btn.primary:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  .toolbar-btn svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+
+  .export-hint {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 12px;
+    margin-left: 4px;
+  }
+
+  /* Resume Page Container */
+  .resume {
+    width: 210mm;
+    max-width: calc(100% - 24px);
+    min-height: 297mm;
+    margin: 68px auto 48px;
+    background: var(--page-bg);
+    box-shadow: 0 8px 36px rgba(15, 23, 42, 0.09), 0 0 0 1px rgba(15, 23, 42, 0.05);
+    position: relative;
+  }
+
+  .resume.editing {
+    outline: 2px dashed var(--accent);
+    outline-offset: 4px;
+  }
+
+  .resume.editing [data-editable]:hover,
+  .resume.editing li:hover,
+  .resume.editing p:hover {
+    outline: 1px dashed rgba(30, 58, 95, 0.35);
+    outline-offset: 2px;
+  }
+
+  /* Shared Single-Column Layout */
+  .resume-single {
+    padding: var(--page-pad-y) var(--page-pad-x);
+  }
+
+  .resume-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 16px;
+    margin-bottom: var(--section-gap);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .candidate-name {
+    font-size: var(--font-name);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+    letter-spacing: 0.4px;
+  }
+
+  .candidate-role {
+    margin-top: 5px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .contact-list {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    list-style: none;
+  }
+
+  .contact-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .contact-list li + li::before {
+    content: "·";
+    color: var(--border);
+    font-weight: 700;
+    margin-right: 4px;
+  }
+
+  .profile-photo {
+    width: 82px;
+    height: 106px;
+    border-radius: 5px;
+    object-fit: cover;
+    object-position: center top;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  /* Sections */
+  .resume-section {
+    margin-bottom: var(--section-gap);
+  }
+
+  .resume-section:last-child {
+    margin-bottom: 0;
+  }
+
+  .section-heading {
+    font-size: var(--font-section);
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .summary-text {
+    color: var(--ink-secondary);
+    line-height: var(--line-body);
+  }
+
+  .entry {
+    margin-bottom: var(--entry-gap);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .entry:last-child {
+    margin-bottom: 0;
+  }
+
+  .entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-bottom: 3px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .entry-title-group {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+
+  .entry-primary {
+    font-size: 13.8px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .entry-secondary {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+
+  .entry-meta {
+    font-size: 12px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .entry-context {
+    font-size: 12.2px;
+    color: var(--ink-muted);
+    margin: 2px 0 5px;
+    line-height: 1.5;
+  }
+
+  .bullet-list {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .bullet-list li {
+    position: relative;
+    padding-left: 14px;
+    margin-bottom: 3px;
+    color: var(--ink-secondary);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .bullet-list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .bullet-list li::before {
+    content: "•";
+    position: absolute;
+    left: 2px;
+    top: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Skills Grid */
+  .skills-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    align-items: baseline;
+  }
+
+  .skill-category {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 12.6px;
+    white-space: nowrap;
+  }
+
+  .skill-items {
+    color: var(--ink-secondary);
+    font-size: var(--font-body);
+  }
+
+  /* Awards */
+  .award-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 5px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .award-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .award-name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .award-issuer {
+    color: var(--ink-muted);
+    font-size: 12.2px;
+    margin-left: 6px;
+  }
+
+  .award-date {
+    font-size: 12px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* ========== THEME 1: MINIMAL (极简专业) ========== */
+  html[data-theme="minimal"] {
+    --page-bg: #ffffff;
+    --ink: #111827;
+    --ink-secondary: #374151;
+    --ink-muted: #6b7280;
+    --border: #e5e7eb;
+  }
+
+  html[data-theme="minimal"] .section-heading {
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 1.5px;
+  }
+
+  /* ========== THEME 2: CLASSIC (经典商务) ========== */
+  html[data-theme="classic"] {
+    --page-bg: #ffffff;
+    --ink: #1a202c;
+    --ink-secondary: #2d3748;
+    --ink-muted: #5a6778;
+    --accent: #1e3a8a;
+    --border: #cbd5e1;
+  }
+
+  html[data-theme="classic"] .resume-header {
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 14px;
+  }
+
+  html[data-theme="classic"] .resume-header.no-photo {
+    text-align: center;
+  }
+
+  html[data-theme="classic"] .resume-header.no-photo .contact-list {
+    justify-content: center;
+  }
+
+  html[data-theme="classic"] .candidate-name {
+    font-family: var(--font-serif);
+    letter-spacing: 1.5px;
+  }
+
+  html[data-theme="classic"] .section-heading {
+    font-family: var(--font-serif);
+    font-size: calc(var(--font-section) + 1.2px);
+    letter-spacing: 1px;
+    border-bottom: 1.5px solid var(--accent);
+    color: var(--accent);
+  }
+
+  html[data-theme="classic"] .entry-primary {
+    color: #0f172a;
+  }
+
+  /* ========== THEME 3: SIDEBAR-NAVY (深蓝双栏) ========== */
+  html[data-theme="sidebar-navy"] {
+    --page-bg: #ffffff;
+    --ink: #1e293b;
+    --ink-secondary: #334155;
+    --ink-muted: #64748b;
+    --accent: #2563eb;
+    --border: #e2e8f0;
+  }
+
+  html[data-theme="sidebar-navy"] .resume {
+    background: linear-gradient(90deg, var(--sidebar-bg) 0%, var(--sidebar-bg) 31%, #ffffff 31%, #ffffff 100%);
+  }
+
+  .resume-two-col {
+    display: grid;
+    grid-template-columns: 31% 69%;
+    min-height: 297mm;
+  }
+
+  .sidebar {
+    background: transparent;
+    color: var(--sidebar-ink);
+    padding: var(--page-pad-y) 22px;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .sidebar-header {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--sidebar-border);
+  }
+
+  .sidebar .profile-photo {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    display: block;
+    margin: 0 auto 12px;
+  }
+
+  .sidebar .candidate-name {
+    color: #ffffff;
+    font-size: 22px;
+    text-align: left;
+  }
+
+  .sidebar .sidebar-header.has-photo .candidate-name,
+  .sidebar .sidebar-header.has-photo .candidate-role {
+    text-align: center;
+  }
+
+  .sidebar .candidate-role {
+    color: var(--sidebar-accent);
+    font-size: 12.5px;
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  .sidebar-section {
+    margin-bottom: 18px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .sidebar-section:last-child {
+    margin-bottom: 0;
+  }
+
+  .sidebar-heading {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--sidebar-accent);
+    padding-bottom: 5px;
+    margin-bottom: 9px;
+    border-bottom: 1px solid var(--sidebar-border);
+  }
+
+  .sidebar-contact-list {
+    list-style: none;
+  }
+
+  .sidebar-contact-list li {
+    color: var(--sidebar-muted);
+    font-size: 11.6px;
+    margin-bottom: 5px;
+    word-break: break-word;
+  }
+
+  .sidebar-skill-group {
+    margin-bottom: 10px;
+  }
+
+  .sidebar-skill-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .sidebar-skill-cat {
+    font-size: 11.4px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+
+  .sidebar-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .sidebar-tag {
+    background: var(--sidebar-tag-bg);
+    color: #e2e8f0;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 10.8px;
+    line-height: 1.4;
+  }
+
+  .sidebar-edu-item,
+  .sidebar-award-item {
+    margin-bottom: 9px;
+  }
+
+  .sidebar-edu-item:last-child,
+  .sidebar-award-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .sidebar-item-title {
+    font-weight: 600;
+    color: #ffffff;
+    font-size: 12px;
+  }
+
+  .sidebar-item-sub {
+    color: var(--sidebar-muted);
+    font-size: 11.2px;
+    margin-top: 2px;
+  }
+
+  .sidebar-item-date {
+    color: var(--sidebar-subtle);
+    font-size: 10.8px;
+    margin-top: 1px;
+  }
+
+  .main-column {
+    padding: var(--page-pad-y) 30px;
+    background: transparent;
+  }
+
+  html[data-theme="sidebar-navy"] .main-column .section-heading {
+    color: var(--ink);
+    border-bottom: 1.5px solid var(--border);
+    position: relative;
+    padding-left: 10px;
+  }
+
+  html[data-theme="sidebar-navy"] .main-column .section-heading::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 2px;
+    bottom: 7px;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* ========== THEME 4: EDITORIAL (编辑杂志风) ========== */
+  html[data-theme="editorial"] {
+    --page-bg: #faf9f6;
+    --card-bg: #ffffff;
+    --ink: #1a1f2e;
+    --ink-secondary: #3f4859;
+    --ink-muted: #6e7787;
+    --accent: #2d6b5f;
+    --accent-soft: #e8f3ef;
+    --border: #e3e0d8;
+  }
+
+  html[data-theme="editorial"] .resume::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-warm), var(--accent));
+  }
+
+  html[data-theme="editorial"] .candidate-name {
+    font-family: var(--font-serif);
+    font-size: calc(var(--font-name) + 3px);
+    letter-spacing: 1.5px;
+  }
+
+  html[data-theme="editorial"] .candidate-role {
+    font-family: var(--font-serif);
+    font-size: 15px;
+  }
+
+  html[data-theme="editorial"] .section-heading {
+    font-family: var(--font-serif);
+    letter-spacing: 2.4px;
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 11px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  html[data-theme="editorial"] .section-heading::before {
+    content: "";
+    width: 18px;
+    height: 2px;
+    background: var(--accent-warm);
+    flex-shrink: 0;
+  }
+
+  html[data-theme="editorial"] .section-heading::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  html[data-theme="editorial"] .entry-project {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 2px;
+  }
+
+  html[data-theme="editorial"] .entry-primary {
+    font-family: var(--font-serif);
+  }
+
+  html[data-theme="editorial"] .bullet-list li::before {
+    content: "▸";
+  }
+
+  @media screen and (max-width: 720px) {
+    .resume {
+      width: auto;
+      min-height: auto;
+      margin: 64px 8px 24px;
+    }
+    .resume-single {
+      padding: 22px 18px;
+    }
+    .resume-two-col {
+      grid-template-columns: 1fr;
+    }
+    html[data-theme="sidebar-navy"] .resume {
+      background: #ffffff;
+    }
+    html[data-theme="sidebar-navy"] .sidebar {
+      background: var(--sidebar-bg);
+    }
+  }
+  /* === VISUAL_THEMES_END === */
+
+  /* === ATS_THEME_START === */
+  html[data-theme="ats"] body {
+    background: #f5f5f5;
+    color: #111111;
+    font-family: var(--font-sans);
+  }
+
+  html[data-theme="ats"] .export-bar-ats {
+    max-width: 210mm;
+    margin: 14px auto 0;
+    padding: 8px 14px;
+    background: #1f2937;
+    color: #ffffff;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+
+  html[data-theme="ats"] .export-bar-ats button {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: transparent;
+    color: #ffffff;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+
+  html[data-theme="ats"] .export-bar-ats button.primary {
+    background: #111827;
+    border-color: #ffffff;
+    font-weight: 600;
+  }
+
+  html[data-theme="ats"] .export-bar-ats button.active {
+    background: #facc15;
+    border-color: #facc15;
+    color: #111111;
+    font-weight: 600;
+  }
+
+  html[data-theme="ats"] .export-bar-ats .export-hint {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 12px;
+  }
+
+  html[data-theme="ats"] .resume {
+    width: 210mm;
+    max-width: calc(100% - 16px);
+    margin: 14px auto 32px;
+    padding: var(--page-pad-y) var(--page-pad-x);
+    background: #ffffff;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  html[data-theme="ats"] .resume.editing {
+    outline: 2px dashed #111111;
+    outline-offset: 4px;
+  }
+
+  html[data-theme="ats"] .ats-header {
+    padding-bottom: 10px;
+    margin-bottom: var(--section-gap);
+    border-bottom: 1.5px solid #111111;
+  }
+
+  html[data-theme="ats"] .ats-name {
+    font-size: var(--font-name);
+    font-weight: 700;
+    color: #111111;
+    line-height: 1.25;
+  }
+
+  html[data-theme="ats"] .ats-role {
+    font-size: 14px;
+    font-weight: 600;
+    color: #222222;
+    margin-top: 3px;
+  }
+
+  html[data-theme="ats"] .ats-contact {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #333333;
+  }
+
+  html[data-theme="ats"] .resume-section {
+    margin-bottom: var(--section-gap);
+  }
+
+  html[data-theme="ats"] .section-heading {
+    font-size: var(--font-section);
+    font-weight: 700;
+    color: #111111;
+    border-bottom: 1px solid #222222;
+    padding-bottom: 3px;
+    margin-bottom: 8px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  html[data-theme="ats"] .entry {
+    margin-bottom: var(--entry-gap);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  html[data-theme="ats"] .entry-line {
+    font-weight: 700;
+    color: #111111;
+    font-size: 13.2px;
+    margin-bottom: 2px;
+  }
+
+  html[data-theme="ats"] .entry-dates {
+    font-weight: 400;
+    color: #333333;
+    margin-left: 8px;
+    font-size: 12.2px;
+  }
+
+  html[data-theme="ats"] .entry-context {
+    color: #333333;
+    font-size: 12.2px;
+    margin-bottom: 4px;
+  }
+
+  html[data-theme="ats"] .ats-bullets {
+    padding-left: 18px;
+    color: #111111;
+  }
+
+  html[data-theme="ats"] .ats-bullets li {
+    margin-bottom: 3px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  html[data-theme="ats"] .ats-skill-line {
+    margin-bottom: 4px;
+    color: #111111;
+  }
+
+  html[data-theme="ats"] .ats-award-line {
+    margin-bottom: 4px;
+    color: #111111;
+  }
+  /* === ATS_THEME_END === */
+
+  {{ACCENT_OVERRIDE}}
+
+  /* ========== PRINT / A4 PDF ========== */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  @media print {
+    html, body {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      background: var(--page-bg) !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .export-bar,
+    .export-bar-ats,
+    .no-print {
+      display: none !important;
+    }
+
+    .resume {
+      width: 210mm !important;
+      max-width: 100% !important;
+      min-height: 297mm;
+      margin: 0 !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+
+    html[data-theme="ats"] .resume {
+      min-height: auto;
+      padding: 13mm 15mm !important;
+    }
+
+    .resume-single {
+      padding: 13mm 15mm;
+    }
+
+    html[data-density="compact"] .resume-single,
+    html[data-theme="ats"][data-density="compact"] .resume {
+      padding: 10mm 13mm !important;
+    }
+
+    .entry,
+    .award-row,
+    .sidebar-section,
+    .bullet-list li,
+    .ats-bullets li {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .section-heading,
+    .entry-header {
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+{{EXPORT_BAR}}
+<main class="resume" id="resume">
+{{RESUME_CONTENT}}
+</main>
+<script>
+(function () {
+  var UI = {{UI_LABELS_JSON}};
+  var resume = document.getElementById('resume');
+  var editBtn = document.getElementById('editBtn');
+  var editBtnText = document.getElementById('editBtnText');
+  var densityBtn = document.getElementById('densityBtn');
+  var densityBtnText = document.getElementById('densityBtnText');
+
+  function exitEditMode() {
+    if (!resume) return;
+    resume.contentEditable = 'false';
+    resume.classList.remove('editing');
+    if (editBtn) editBtn.classList.remove('active');
+    if (editBtnText) editBtnText.textContent = UI.edit;
+  }
+
+  window.toggleEdit = function () {
+    if (!resume) return;
+    if (resume.contentEditable === 'true') {
+      exitEditMode();
+    } else {
+      resume.contentEditable = 'true';
+      resume.classList.add('editing');
+      if (editBtn) editBtn.classList.add('active');
+      if (editBtnText) editBtnText.textContent = UI.exitEdit;
+    }
+  };
+
+  window.toggleDensity = function () {
+    var root = document.documentElement;
+    var isCompact = root.getAttribute('data-density') === 'compact';
+    var next = isCompact ? 'normal' : 'compact';
+    root.setAttribute('data-density', next);
+    if (densityBtn) densityBtn.classList.toggle('active', next === 'compact');
+    if (densityBtnText) densityBtnText.textContent = next === 'compact' ? UI.densityNormal : UI.densityCompact;
+  };
+
+  window.exportPDF = function () {
+    exitEditMode();
+    window.print();
+  };
+
+  window.addEventListener('beforeprint', exitEditMode);
+})();
+</script>
+</body>
+</html>

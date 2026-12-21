@@ -1,0 +1,4 @@
+interface:
+  display_name: "写简历助手 / Resume Writer"
+  short_description: "从零建档、诊断改写、按 JD 定制与双轨导出 / Build, audit, tailor, and export resumes"
+  default_prompt: "使用 $resume-writer 帮我从零写一份简历，或诊断并按目标岗位 JD 优化现有简历。"

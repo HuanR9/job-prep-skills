@@ -1,0 +1,152 @@
+# 个人私有唯一事实档案模板（请复制到 ~/.career-vault/facts.yaml 使用）
+# 规则说明：
+# 1. 背调硬信息（姓名、联系方式、学校、专业、学历、公司、职位、起止时间、奖项全称）逐字锁死，仅可由本人修改。
+# 2. 只有 confirmed_claims 中已核实条目可进入最终简历；pending_claims 仅作分析备忘，绝不进入任何正式成品。
+# 3. 本文件仅存放在个人私有目录（默认 ~/.career-vault/），不要提交到工作代码仓库。
+
+schema_version: "1.0"
+
+vault_meta:
+  vault_path: "~/.career-vault"
+  created_at: ""
+  updated_at: ""
+  last_confirmed_at: ""
+  default_lang: "zh" # zh | en
+
+profile:
+  name: ""
+  phone: ""
+  email: ""
+  location: ""
+  target_roles: []
+  links: []
+  # 示例：
+  # links:
+  #   - label: "GitHub"
+  #     url: "https://github.com/yourname"
+  work_authorization: "" # 投递海外岗位需要时填写，否则留空
+  photo_path: ""         # 可选本地照片路径，默认不展示照片
+
+education: []
+# 示例：
+# education:
+#   - id: "edu-01"
+#     school: "示例大学"
+#     degree: "本科"
+#     major: "计算机科学与技术"
+#     dates: "2020.09 - 2024.06"
+#     gpa: ""
+#     honors: []
+#     courses: []
+#     verified: true
+
+experience: []
+# 示例：
+# experience:
+#   - id: "exp-01"
+#     company: "示例科技有限公司"
+#     role: "后端开发实习生"
+#     dates: "2023.07 - 2023.12"
+#     location: "上海"
+#     employment_type: "intern" # full-time | intern | part-time | contract | freelance
+#     context: "面向中小商家的 SaaS 订单与对账平台，日均处理订单约 5 万笔"
+#     verified: true
+
+projects: []
+# 示例：
+# projects:
+#   - id: "proj-01"
+#     name: "订单自动对账与异常告警工具"
+#     role: "主要开发者"
+#     dates: "2023.09 - 2023.11"
+#     linked_experience_id: "exp-01" # 个人或课程项目可填 null
+#     context: "解决多渠道账单格式不一、运营每周手工核对易漏单的问题"
+#     artifacts:
+#       - "内部上线脚本与对账报表看板"
+#     verified: true
+
+campus: []
+# 示例：
+# campus:
+#   - id: "campus-01"
+#     org: "学生技术协会"
+#     role: "活动负责人"
+#     dates: "2022.09 - 2023.06"
+#     context: "统筹校园黑客松与技术分享活动"
+#     verified: true
+
+skills: []
+# 示例：
+# skills:
+#   - category: "编程语言与数据"
+#     items:
+#       - "Python"
+#       - "SQL"
+#     evidence_ref:
+#       - "exp-01-b1"
+
+awards: []
+# 示例：
+# awards:
+#   - id: "award-01"
+#     name: "全国大学生数学建模竞赛省级二等奖"
+#     issuer: "中国工业与应用数学学会"
+#     date: "2022.11"
+#     level: "省级"
+#     verified: true
+
+confirmed_claims: []
+# 仅在用户明确核实后追加；下方为单条结构示例：
+# confirmed_claims:
+#   - claim_id: "exp-01-b1"
+#     section: "experience"            # profile | education | experience | projects | campus | skills | awards | summary
+#     parent_id: "exp-01"
+#     claim: "重构多渠道订单对账跑批脚本，将运营每周手工核对耗时从约 4 小时降至 30 分钟以内"
+#     action_verb_level: "own"         # support | participate | own | drive | lead
+#     source: "user"                   # user | resume | artifact | derived
+#     confidence: "high"               # high | medium | low
+#     evidence:
+#       - "候选人确认独立编写并上线该对账脚本"
+#       - "耗时对比来自团队月度复盘，按保守估算口径记录"
+#     metric_status: "estimated"       # verified | estimated | unverified | not_applicable
+#     metric_note: "保守估算，简历表述保留“约”字"
+#     interview_risk: "deep_dive"      # ace | deep_dive | minefield
+#     confirmed_at: "2026-06-18"
+#     include_in_resume: true          # false 时从所有简历、摘要与技能概括中隐藏
+#     allowed_target_roles: []         # 非空时仅限列出的目标岗位使用
+#     allowed_project_ids: []          # 非空时仅限列出的项目条目使用
+
+pending_claims: []
+# 所有待核实数字、口径疑问与推测一律存此区，绝不进入最终简历：
+# pending_claims:
+#   - pending_id: "pend-01"
+#     section: "projects"
+#     parent_id: "proj-01"
+#     raw_text: "旧简历写“异常发现率提升 30%”"
+#     question: "这个 30% 是按单量还是按工单数统计？是否有后台截图或复盘依据？"
+#     reason: "metric_unverified"
+#     source: "resume"
+#     created_at: "2026-06-18"
+
+display_preferences:
+  default_theme: "minimal"    # minimal | classic | sidebar-navy | editorial
+  accent_color: "#1e3a5f"
+  show_photo: false
+  show_age_or_gender: false
+  show_salary_expectation: false
+  preferred_pages: 1          # 1 | 2
+  hidden_sections: []
+  hidden_entry_ids: []
+  privacy_notes: []
+
+resume_feedback_queue: []
+# 由模拟面试技能写入的跨技能闭环待处理项，写简历技能启动时自动检查并询问用户是否应用：
+# resume_feedback_queue:
+#   - feedback_id: "fb-01"
+#     kind: "downgrade_or_remove"      # downgrade_or_remove | gold_mine | clarify_metric
+#     target_claim_id: "exp-01-b1"     # 对应 confirmed_claims 中的 claim_id，新增素材可留空
+#     source_session: "2026-06-20-字节跳动-后端开发"
+#     summary: "二层追问中分库分表压测口径讲不清，建议降级为真实参与范围"
+#     proposed_text: "参与订单表按商户分库后的查询接口适配与回归验证"
+#     status: "open"                   # open | applied | dismissed
+#     created_at: "2026-06-20"

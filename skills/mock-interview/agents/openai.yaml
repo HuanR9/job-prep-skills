@@ -1,0 +1,4 @@
+interface:
+  display_name: "模拟面试助手 / Mock Interview"
+  short_description: "四模式实战模拟、简历拆雷与面试官视角复盘 / Run realistic mock interviews and debriefs"
+  default_prompt: "使用 $mock-interview 基于我的简历和目标岗位，帮我安排一场模拟面试或 10 分钟简历拆雷。"

@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="{{LANG_ATTR}}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{PAGE_TITLE}}</title>
+<style>
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", Georgia, "Times New Roman", serif;
+    --ink: #1a1f2e;
+    --ink-light: #475569;
+    --ink-muted: #64748b;
+    --accent: #2d6b5f;
+    --accent-soft: #e9f4f1;
+    --accent-warm: #c9a24d;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --green-border: #bbf7d0;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --amber-border: #fde68a;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --red-border: #fecaca;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --blue-border: #bfdbfe;
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --surface: #f8fafc;
+    --border: #e5e7eb;
+  }
+
+  {{ACCENT_OVERRIDE}}
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13.5px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Floating Top Export Bar */
+  .export-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: rgba(26, 31, 46, 0.94);
+    backdrop-filter: blur(10px);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .export-btn {
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .export-btn:hover {
+    filter: brightness(1.08);
+  }
+
+  .export-btn svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .export-hint {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 12px;
+  }
+
+  /* Report Shell */
+  .report-container {
+    max-width: 880px;
+    margin: 70px auto 52px;
+    padding: 0 18px;
+  }
+
+  .report-sheet {
+    background: var(--card);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 36px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.05);
+  }
+
+  /* Hero Header */
+  .report-hero {
+    background: linear-gradient(135deg, #1a1f2e 0%, #273449 100%);
+    color: #ffffff;
+    padding: 30px 34px 26px;
+    border-top: 4px solid var(--accent);
+  }
+
+  .hero-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #e2e8f0;
+    margin-bottom: 12px;
+  }
+
+  .hero-title {
+    font-family: var(--font-serif);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+
+  .meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 12.5px;
+    color: #cbd5e1;
+  }
+
+  .meta-item strong {
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  /* Body Sections */
+  .report-section {
+    padding: 24px 34px;
+    border-top: 1px solid var(--border);
+  }
+
+  .report-section:first-of-type {
+    border-top: none;
+  }
+
+  .section-heading {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    padding-left: 12px;
+    border-left: 4px solid var(--accent);
+    margin-bottom: 16px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* Overall Score */
+  .overall-grid {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    flex-wrap: wrap;
+  }
+
+  .score-ring-wrap {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    flex-shrink: 0;
+  }
+
+  .score-ring-svg {
+    width: 112px;
+    height: 112px;
+    transform: rotate(-90deg);
+  }
+
+  .ring-track {
+    fill: none;
+    stroke: #e5e7eb;
+    stroke-width: 9;
+  }
+
+  .ring-progress {
+    fill: none;
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-score {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .ring-max {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 3px;
+  }
+
+  .overall-content {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .rec-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .tone-high {
+    background: var(--green-soft);
+    color: #15803d;
+    border: 1px solid var(--green-border);
+  }
+
+  .tone-mid {
+    background: var(--amber-soft);
+    color: #b45309;
+    border: 1px solid var(--amber-border);
+  }
+
+  .tone-low {
+    background: var(--red-soft);
+    color: #b91c1c;
+    border: 1px solid var(--red-border);
+  }
+
+  .overall-summary {
+    color: var(--ink-light);
+    font-size: 13.8px;
+    line-height: 1.7;
+  }
+
+  /* 6 Dimensions */
+  .dims-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .dim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .dim-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+
+  .dim-name {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  .score-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .dim-bar-track {
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .dim-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  .bar-high { background: linear-gradient(90deg, #16a34a, #22c55e); }
+  .bar-mid { background: linear-gradient(90deg, #d97706, #f59e0b); }
+  .bar-low { background: linear-gradient(90deg, #dc2626, #ef4444); }
+
+  .dim-comment {
+    font-size: 12.4px;
+    color: var(--ink-light);
+    line-height: 1.55;
+  }
+
+  /* Rounds & Questions */
+  .round-block {
+    margin-bottom: 22px;
+  }
+
+  .round-block:last-child {
+    margin-bottom: 0;
+  }
+
+  .round-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--accent-soft);
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+    margin-bottom: 12px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .round-title {
+    font-weight: 700;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .q-card:last-child {
+    margin-bottom: 0;
+  }
+
+  .q-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .q-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+
+  .q-num {
+    display: inline-block;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-right: 7px;
+    vertical-align: 1px;
+  }
+
+  .q-answer {
+    background: var(--surface);
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 12.8px;
+    color: var(--ink-light);
+    margin-bottom: 10px;
+  }
+
+  .q-answer strong {
+    color: var(--ink);
+  }
+
+  /* Interviewer Inner OS Replay Callout */
+  .inner-os-box {
+    background: #fefcf6;
+    border: 1px solid #ece3cd;
+    border-left: 3.5px solid var(--accent-warm);
+    border-radius: 7px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+
+  .inner-os-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #92671a;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .inner-os-text {
+    font-size: 12.8px;
+    color: #3f3828;
+    line-height: 1.6;
+  }
+
+  .feedback-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .fb-box {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.4px;
+    line-height: 1.55;
+  }
+
+  .fb-box h4 {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  .fb-box ul {
+    padding-left: 16px;
+  }
+
+  .fb-box li {
+    margin-bottom: 3px;
+  }
+
+  .fb-strengths {
+    background: var(--green-soft);
+    border: 1px solid var(--green-border);
+    color: #166534;
+  }
+
+  .fb-weaknesses {
+    background: var(--red-soft);
+    border: 1px solid var(--red-border);
+    color: #991b1b;
+  }
+
+  .fb-improvements {
+    background: var(--blue-soft);
+    border: 1px solid var(--blue-border);
+    color: #1e40af;
+  }
+
+  .tailored-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--accent);
+    border-radius: 7px;
+    padding: 11px 14px;
+  }
+
+  .tailored-label {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .tailored-text {
+    font-size: 12.8px;
+    color: var(--ink);
+    line-height: 1.65;
+    white-space: pre-line;
+  }
+
+  /* Bidirectional Resume Loop */
+  .loop-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .loop-col-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .loop-card {
+    border-radius: 9px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .loop-card:last-child {
+    margin-bottom: 0;
+  }
+
+  .fix-card {
+    background: #fffaf5;
+    border: 1px solid #fed7aa;
+    border-left: 3.5px solid #ea580c;
+  }
+
+  .gold-card {
+    background: #f2fbf7;
+    border: 1px solid #a7f3d0;
+    border-left: 3.5px solid var(--accent);
+  }
+
+  .loop-ref {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .loop-desc {
+    font-size: 12.6px;
+    color: var(--ink-light);
+    margin-bottom: 7px;
+  }
+
+  .loop-options {
+    padding-left: 16px;
+    font-size: 12.3px;
+    color: var(--ink);
+  }
+
+  .loop-options li {
+    margin-bottom: 3px;
+  }
+
+  .loop-target {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  /* Action Plan */
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .action-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .action-card h3 {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 9px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .action-list {
+    padding-left: 17px;
+    font-size: 12.6px;
+    color: var(--ink-light);
+  }
+
+  .action-list li {
+    margin-bottom: 6px;
+  }
+
+  .action-list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .empty-note {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  @media screen and (max-width: 760px) {
+    .report-hero,
+    .report-section {
+      padding: 20px 18px;
+    }
+    .dims-grid,
+    .feedback-grid,
+    .loop-grid,
+    .action-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  @media print {
+    html, body {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      background: #ffffff !important;
+    }
+
+    .export-bar,
+    .no-print {
+      display: none !important;
+    }
+
+    .report-container {
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .report-sheet {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .report-hero {
+      padding: 20px 24px 18px;
+    }
+
+    .report-section {
+      padding: 16px 24px;
+    }
+
+    .dim-card,
+    .q-card,
+    .loop-card,
+    .action-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .section-heading,
+    .round-header,
+    .loop-col-title {
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .dims-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .feedback-grid,
+    .action-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .loop-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="export-bar no-print">
+  <button class="export-btn" type="button" onclick="window.print()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+    <span>{{EXPORT_BTN_LABEL}}</span>
+  </button>
+  <span class="export-hint">{{EXPORT_HINT_LABEL}}</span>
+</div>
+
+<div class="report-container">
+  <article class="report-sheet">
+{{REPORT_CONTENT}}
+  </article>
+</div>
+</body>
+</html>
