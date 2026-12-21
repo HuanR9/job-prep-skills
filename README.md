@@ -177,6 +177,7 @@ ln -s /path/to/job-prep-skills/skills/mock-interview ~/.cursor/skills/mock-inter
 ```text
 job-prep-skills/
 ├── README.md                                            # 本说明文档
+├── AGENTS.md                                            # Agent 协作与仓库开发约定
 ├── LICENSE                                              # MIT 开源协议
 ├── .gitignore                                           # 屏蔽个人档案、本地产物与非 Skill 文件
 └── skills/
