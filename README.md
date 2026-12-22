@@ -1,6 +1,6 @@
 # 求职双技能套件：写简历助手 & 模拟面试助手
 
-本仓库提供**两个完全自包含、可独立安装的跨平台求职 Skill**，适配 **Antigravity、Claude Code、Codex、Cursor** 及纯对话网页大模型，脚本全部基于 **Python 3 标准库**零外部依赖运行（不折腾、不生成 Word `.docx`）：
+本仓库提供**两个完全自包含、可独立安装的跨平台求职 Skill**，支持 **Windows、macOS、Linux、鸿蒙及网页端**，适配 **Antigravity、Claude Code、Codex、Cursor、WorkBuddy** 等 Agent 工具，并附带免安装的[网页对话版提示词](docs/web-chat-prompt.md)。本地脚本全部基于 **Python 3 标准库**零外部依赖运行（不折腾、不生成 Word `.docx`）：
 
 - **[skills/resume-writer/](skills/resume-writer/)**（`resume-writer` 写简历助手）：从零聊天建档、旧简历 30 秒诊断改写、按目标 JD 定制投递版与开场白、压一页与英文重写、5 套排版（4 套克制视觉网页 + ATS 筛选系统纯文本单栏）及可搜索真文字 A4 PDF 导出。
 - **[skills/mock-interview/](skills/mock-interview/)**（`mock-interview` 模拟面试助手）：4 种演练模式 × 3 种面试官人格、联网检索近 6 个月面经动态定轮次、10 分钟简历拆雷快问、30/60 秒口语自我介绍与脱稿关键字卡、有区分度的六维复盘与面试官内心视角回放、错题本二刷及单文件 HTML/PDF 复盘报告。
@@ -54,41 +54,34 @@
 
 ---
 
-## 跨工具安装指南
+## 跨工具与多系统安装指南
 
-先将本仓库克隆到本地，然后按你使用的工具选择软链命令（把下面命令里的 `/path/to/job-prep-skills` 替换成你克隆后的实际目录路径）：
+先将本仓库克隆到本地，然后按你的系统与工具选择安装命令（将下面命令里的 `/path/to/job-prep-skills` 或 `C:\path\to\job-prep-skills` 替换成你实际的路径）：
 
 ```bash
 git clone https://github.com/HuanR9/job-prep-skills.git
 ```
 
-### 1. Antigravity（`~/.gemini/config/skills/`）
+> **防冲突与兼容性提醒**：
+> 1. **防重名冲突 / 套娃软链**：建软链或复制前，先检查目标目录里是否已存在同名的 `resume-writer` 或 `mock-interview`（例如曾安装过第三方同名 skill）。如果目标文件夹已存在，`ln -s` 会把链接套进旧文件夹内部导致无法识别；请先备份或删除旧目录再执行安装。
+> 2. **Git 版本提醒**：本仓库采用 Git SHA-256 对象格式，Git 2.29+ 可直接 `git clone`；如果遇到极旧版客户端不支持，直接点击 GitHub 页面的 **Code → Download ZIP** 下载解压同样可用。
 
-同时安装两个技能（推荐，开启跨技能协同）：
+### 1. macOS / Linux 安装（软链，默认指向同一真身）
+
+#### Antigravity（`~/.gemini/config/skills/`）
 
 ```bash
+# 同时安装两个技能（推荐，开启跨技能协同）
 mkdir -p ~/.gemini/config/skills
 ln -s /path/to/job-prep-skills/skills/resume-writer ~/.gemini/config/skills/resume-writer
 ln -s /path/to/job-prep-skills/skills/mock-interview ~/.gemini/config/skills/mock-interview
+
+# 或按需只装一个：
+# ln -s /path/to/job-prep-skills/skills/resume-writer ~/.gemini/config/skills/resume-writer
+# ln -s /path/to/job-prep-skills/skills/mock-interview ~/.gemini/config/skills/mock-interview
 ```
 
-仅安装写简历助手：
-
-```bash
-mkdir -p ~/.gemini/config/skills
-ln -s /path/to/job-prep-skills/skills/resume-writer ~/.gemini/config/skills/resume-writer
-```
-
-仅安装模拟面试助手：
-
-```bash
-mkdir -p ~/.gemini/config/skills
-ln -s /path/to/job-prep-skills/skills/mock-interview ~/.gemini/config/skills/mock-interview
-```
-
-### 2. Claude Code（`~/.claude/skills/`）
-
-同时安装两个技能：
+#### Claude Code（`~/.claude/skills/`）
 
 ```bash
 mkdir -p ~/.claude/skills
@@ -96,23 +89,7 @@ ln -s /path/to/job-prep-skills/skills/resume-writer ~/.claude/skills/resume-writ
 ln -s /path/to/job-prep-skills/skills/mock-interview ~/.claude/skills/mock-interview
 ```
 
-仅安装写简历助手：
-
-```bash
-mkdir -p ~/.claude/skills
-ln -s /path/to/job-prep-skills/skills/resume-writer ~/.claude/skills/resume-writer
-```
-
-仅安装模拟面试助手：
-
-```bash
-mkdir -p ~/.claude/skills
-ln -s /path/to/job-prep-skills/skills/mock-interview ~/.claude/skills/mock-interview
-```
-
-### 3. Codex / 通用 Agent Skills（`~/.agents/skills/`）
-
-同时安装两个技能：
+#### Codex / 通用 Agent Skills（`~/.agents/skills/`）
 
 ```bash
 mkdir -p ~/.agents/skills
@@ -120,55 +97,53 @@ ln -s /path/to/job-prep-skills/skills/resume-writer ~/.agents/skills/resume-writ
 ln -s /path/to/job-prep-skills/skills/mock-interview ~/.agents/skills/mock-interview
 ```
 
-仅安装写简历助手：
+安装后新开会话即可自动发现（也可在对话里直接提 `$resume-writer` 或 `$mock-interview`）；早期版本 Codex 请将目标目录改为 `~/.codex/skills/`。
+
+#### Cursor（`~/.cursor/skills/`）与 WorkBuddy（`~/.workbuddy/skills/`）
 
 ```bash
-mkdir -p ~/.agents/skills
-ln -s /path/to/job-prep-skills/skills/resume-writer ~/.agents/skills/resume-writer
-```
-
-仅安装模拟面试助手：
-
-```bash
-mkdir -p ~/.agents/skills
-ln -s /path/to/job-prep-skills/skills/mock-interview ~/.agents/skills/mock-interview
-```
-
-安装后新开一个会话即可自动发现（也可在对话里直接提 `$resume-writer` 或 `$mock-interview`）；如果你使用的是早期版本 Codex，把上面目标路径换成 `~/.codex/skills/` 即可。
-
-### 4. Cursor（`~/.cursor/skills/`）
-
-同时安装两个技能（全局生效）：
-
-```bash
+# Cursor（项目内启用可换成 <项目根>/.cursor/skills/）
 mkdir -p ~/.cursor/skills
 ln -s /path/to/job-prep-skills/skills/resume-writer ~/.cursor/skills/resume-writer
 ln -s /path/to/job-prep-skills/skills/mock-interview ~/.cursor/skills/mock-interview
+
+# WorkBuddy（腾讯 CodeBuddy / WorkBuddy）
+mkdir -p ~/.workbuddy/skills
+ln -s /path/to/job-prep-skills/skills/resume-writer ~/.workbuddy/skills/resume-writer
+ln -s /path/to/job-prep-skills/skills/mock-interview ~/.workbuddy/skills/mock-interview
 ```
 
-仅安装写简历助手：
+### 2. Windows 安装（PowerShell，无需管理员权限）
 
-```bash
-mkdir -p ~/.cursor/skills
-ln -s /path/to/job-prep-skills/skills/resume-writer ~/.cursor/skills/resume-writer
+Windows 下请不要用 `ln -s` 或直接双击运行 `.py`；用 PowerShell 的目录联接（`Junction`，免管理员权限）即可与仓库实时同步：
+
+```powershell
+# 示例以 Codex/通用 ~/.agents/skills 为例；按需把 $dest 换为下面任意工具目录：
+#   Antigravity: "$HOME\.gemini\config\skills"
+#   Claude Code: "$HOME\.claude\skills"
+#   Codex/通用 : "$HOME\.agents\skills"
+#   Cursor     : "$HOME\.cursor\skills"
+#   WorkBuddy  : "$HOME\.workbuddy\skills"
+$repo = "C:\path\to\job-prep-skills"
+$dest = "$HOME\.agents\skills"
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+
+# 若只需单技能，保留对应那一行即可（若同名目录已存在，先确认备份并移除再建联接）
+New-Item -ItemType Junction -Path "$dest\resume-writer" -Target "$repo\skills\resume-writer"
+New-Item -ItemType Junction -Path "$dest\mock-interview" -Target "$repo\skills\mock-interview"
 ```
 
-仅安装模拟面试助手：
+如果公司电脑限制创建目录联接，也可以直接复制文件夹：
 
-```bash
-mkdir -p ~/.cursor/skills
-ln -s /path/to/job-prep-skills/skills/mock-interview ~/.cursor/skills/mock-interview
+```powershell
+Copy-Item -Recurse -Force "$repo\skills\resume-writer" "$dest\resume-writer"
+Copy-Item -Recurse -Force "$repo\skills\mock-interview" "$dest\mock-interview"
 ```
 
-如果只想在单个项目内启用，把上面目标路径换成项目根目录下的 `.cursor/skills/resume-writer` 或 `.cursor/skills/mock-interview` 即可。
+### 3. 鸿蒙（HarmonyOS PC / 平板 / 手机）与网页对话版（零安装）
 
-### 5. 纯对话环境（ChatGPT / Claude.ai / 网页大模型）
-
-不支持本地技能目录和终端脚本时，同样可以独立或搭配使用：
-
-1. **只用写简历助手**：新建一个私人项目（Project / Custom Instructions），把 [skills/resume-writer/SKILL.md](skills/resume-writer/SKILL.md) 全文设为系统指令，按需上传 `skills/resume-writer/references/` 下的参考文档作为项目知识库。
-2. **只用模拟面试助手**：新建一个私人项目，把 [skills/mock-interview/SKILL.md](skills/mock-interview/SKILL.md) 全文设为系统指令，按需上传 `skills/mock-interview/references/` 下的参考文档作为项目知识库。
-3. **两者搭配**：分别建立上述两个项目，对话结束时导出可读的 `facts.yaml` 文本本地留档，在另一边粘贴即可无缝续接；等有本地 Python 3 环境时随时用下方脚本渲染精美 HTML/PDF。
+- **本地终端 / Agent 环境**（鸿蒙电脑端支持 Agent Skills 与 Python 3 时）：将 `skills/resume-writer/` 或 `skills/mock-interview/` 复制到对应工具的技能目录即可。
+- **网页对话与移动端（ChatGPT / Claude / Gemini / DeepSeek / Kimi / 豆包 / 通义千问 / 元宝，无需终端）**：直接打开 [docs/web-chat-prompt.md](docs/web-chat-prompt.md)，按需复制「写简历助手」或「模拟面试助手」的轻量提示词粘贴进对话即可开启，末尾会自动生成 `【求职档案存档】` 支持跨窗口、跨提示词无缝续接。生成的 HTML 简历与复盘报告已内置 `HarmonyOS Sans`、Windows `Microsoft YaHei`、macOS `PingFang SC` 与 Linux `Noto Sans CJK SC` 字体栈，在各系统浏览器直接打开即可点字微调与打印导出 PDF。
 
 ---
 
@@ -180,6 +155,8 @@ job-prep-skills/
 ├── AGENTS.md                                            # Agent 协作与仓库开发约定
 ├── LICENSE                                              # MIT 开源协议
 ├── .gitignore                                           # 屏蔽个人档案、本地产物与非 Skill 文件
+├── docs/
+│   └── web-chat-prompt.md                               # 网页对话版双提示词（免安装，含跨窗口存档块）
 └── skills/
     ├── resume-writer/                                   # 独立技能 1：写简历助手（12 个文件）
     │   ├── SKILL.md
@@ -224,6 +201,8 @@ job-prep-skills/
 
 全部脚本仅依赖 **Python 3 标准库**，无需额外装包。以下命令均假设在仓库根目录执行（安装后也可替换为技能绝对路径执行）。
 
+> **跨系统 Python 调用提示**：macOS / Linux 请使用 `python3`；Windows 请使用 `python` 或 `py -3`（不要直接依赖 shebang 执行 `.py` 文件）。所有脚本已统一处理 Windows 控制台 UTF-8 输出、UTF-8 BOM 输入兼容与 `~` 家目录路径展开。
+
 ### 写简历助手脚本（`skills/resume-writer/scripts/`）
 
 ```bash
@@ -256,7 +235,7 @@ python3 skills/mock-interview/scripts/export_pdf.py --html report.html --pdf rep
 python3 skills/mock-interview/scripts/check_delivery.py --mode report --html report.html --pdf report.pdf --json
 ```
 
-> **关于 PDF 导出**：默认直接在浏览器中打开生成的 HTML，点击顶栏「编辑模式」微调文字后点「导出 PDF」（纸张 A4、边距选「无」、勾选「背景图形」）即可得到可搜索、可复制的真文字 PDF。若本机已安装 Playwright Chromium、Chrome for Testing 或 WeasyPrint，`export_pdf.py` 会自动静默导出并生成预览图；脚本严格禁止唤起系统 `/Applications/Google Chrome.app`，无无头渲染器时优雅降级并清晰提示使用浏览器打印。
+> **关于 PDF 导出**：默认直接在浏览器中打开生成的 HTML，点击顶栏「编辑模式」微调文字后点「导出 PDF」（纸张 A4、边距选「无」、勾选「背景图形」）即可得到可搜索、可复制的真文字 PDF。若本机已安装 Playwright Chromium、Chrome for Testing 或 WeasyPrint，`export_pdf.py` 会自动静默导出并生成预览图；脚本严格禁止唤起 Windows / macOS / Linux 系统自带 Google Chrome，无无头渲染器时优雅降级并清晰提示使用浏览器打印。
 
 ---
 

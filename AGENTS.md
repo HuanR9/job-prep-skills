@@ -9,8 +9,9 @@
 
 ## 技术栈与硬边界
 
-- **纯标准库**：所有脚本仅使用 Python 3 标准库；不引入第三方包硬依赖，不支持也不承诺 Word `.docx`。
-- **PDF 导出红线**：`export_pdf.py` 仅自动检测 Playwright Chromium / Chrome for Testing / WeasyPrint，严禁启动系统 `/Applications/Google Chrome.app`，无渲染器时平滑降级为浏览器打印。
+- **纯标准库与跨系统兼容**：所有脚本仅使用 Python 3 标准库（零三方包依赖、无 `.docx`）；Windows 下通过 `python` / `py -3` 调用，脚本均需保留 `ensure_utf8_stdio()`（防止 Windows `cp936` 控制台崩溃）、`utf-8-sig` 容错读取及 `.expanduser()`。
+- **PDF 导出红线**：`export_pdf.py` 仅自动检测 Playwright/Puppeteer 缓存中的 Chromium / Chrome for Testing 或 WeasyPrint，严禁启动 Windows / macOS / Linux 系统自带 Google Chrome，无渲染器时平滑降级为浏览器打印。
+- **网页版提示词纯净性**：`docs/web-chat-prompt.md` 为纯对话协议，不得混入本地脚本路径、`.py` 文件名或 `~/.career-vault` 指令。
 - **Git 格式**：仓库采用 `sha256` 对象格式，远程 `origin` 为 HTTPS（`https://github.com/HuanR9/job-prep-skills.git`，主分支 `main`）。
 
 ## 目录与机械约定（由 `tests/test_skills.py` 守卫）
@@ -22,5 +23,5 @@
 
 ## 当前状态与维护提醒
 
-- **当前状态（2026-12-21）**：双技能与仓库说明已推送至 `origin/main`（29 个仓库文件），本地 27 项自动化测试全部通过；本机暂未在各工具全局技能目录建立启用软链。
+- **当前状态（2026-12-22）**：双技能、跨系统兼容脚本与 `docs/web-chat-prompt.md` 已同步至 `origin/main`（30 个仓库文件），本地自动化测试全绿；本机暂未在各工具全局技能目录建立启用软链。
 - **改动收尾**：每次修改文档、模板或脚本后，务必复跑本地测试并同步核对双技能同源性与 [README.md](README.md) 目录及命令说明。

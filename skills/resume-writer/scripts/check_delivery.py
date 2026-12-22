@@ -916,12 +916,16 @@ def run_delivery_checks(
     if mode not in VALID_MODES:
         raise ValueError(f"Unsupported mode {mode!r}; expected one of {', '.join(VALID_MODES)}")
 
+    html_path = html_path.expanduser()
+    pdf_path = pdf_path.expanduser() if pdf_path is not None else None
+    facts_path = facts_path.expanduser() if facts_path is not None else None
+
     checks: list[CheckResult] = []
     facts_data: dict[str, Any] | None = None
 
     if facts_path is not None:
         try:
-            facts_text = facts_path.read_text(encoding="utf-8")
+            facts_text = facts_path.read_text(encoding="utf-8-sig")
             facts_data = parse_facts_yaml(facts_text)
         except OSError as exc:
             checks.append(CheckResult("facts_file", "P0", "fail", f"Cannot read facts file {facts_path}: {exc}"))
@@ -930,7 +934,7 @@ def run_delivery_checks(
     visible_text: str | None = None
     try:
         raw_bytes = html_path.read_bytes()
-        html_text = raw_bytes.decode("utf-8")
+        html_text = raw_bytes.decode("utf-8-sig")
     except OSError as exc:
         checks.append(CheckResult("html_file", "P0", "fail", f"Cannot read HTML file {html_path}: {exc}"))
         html_text = None
@@ -985,13 +989,20 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def ensure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    ensure_utf8_stdio()
     args = build_parser().parse_args(argv)
     report = run_delivery_checks(
         mode=args.mode,
-        html_path=args.html,
-        pdf_path=args.pdf,
-        facts_path=args.facts,
+        html_path=args.html.expanduser(),
+        pdf_path=args.pdf.expanduser() if args.pdf else None,
+        facts_path=args.facts.expanduser() if args.facts else None,
         max_pages=args.max_pages,
     )
     if args.as_json:

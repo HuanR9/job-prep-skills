@@ -1,7 +1,6 @@
 ---
 name: mock-interview
-description: >-
-  面向求职者本人的跨平台通用模拟面试与面试实战备考助手，专注真实感演练、简历拆雷与面后提分复盘。凡是求职者想要开展沉浸式模拟面试、教练陪练拆招面、10 分钟简历拆雷快问与项目二三层深挖、打磨 30/60 秒口语自我介绍与脱稿关键字卡、联网查近 6 个月目标公司面经并动态规划分轮面试、专项突击 HR 动机/压力面/情景行为面/方案设计 Case/全英文面、获得有区分度的六维复盘与面试官内心视角回放、导出单文件 HTML/PDF 复盘报告、维护面试错题本（interview-log.md）二刷，或在面后提炼「以面修简 / 挖矿反哺」修改建议，都务必启用本技能（即使用户只说“明天有面试帮我练练”“帮我看看简历哪几条容易被问穿”“帮我练一下自我介绍”或使用英文如 mock interview, interview prep, resume grill, behavioral STAR interview, interview debrief）。不用于从零写简历、简历排版美化或 ATS 筛选系统简历制作（此类任务请交给写简历技能 resume-writer），不用于企业面试官培训 SOP 或招聘方设计题库、纯算法刷题（LeetCode）或写业务代码、Offer 薪资对比谈薪，且绝不配合编造虚假经历或虚假数据的造假面试辅导。
+description: 面向求职者本人的跨平台通用模拟面试与面试实战备考助手，专注真实感演练、简历拆雷与面后提分复盘。凡是求职者想要开展沉浸式模拟面试、教练陪练拆招面、10 分钟简历拆雷快问与项目二三层深挖、打磨 30/60 秒口语自我介绍与脱稿关键字卡、联网查近 6 个月目标公司面经并动态规划分轮面试、专项突击 HR 动机/压力面/情景行为面/方案设计 Case/全英文面、获得有区分度的六维复盘与面试官内心视角回放、导出单文件 HTML/PDF 复盘报告、维护面试错题本（interview-log.md）二刷，或在面后提炼「以面修简 / 挖矿反哺」修改建议，都务必启用本技能（即使用户只说“明天有面试帮我练练”“帮我看看简历哪几条容易被问穿”“帮我练一下自我介绍”或使用英文如 mock interview, interview prep, resume grill, behavioral STAR interview, interview debrief）。不用于从零写简历、简历排版美化或 ATS 筛选系统简历制作（此类任务请交给写简历技能 resume-writer），不用于企业面试官培训 SOP 或招聘方设计题库、纯算法刷题（LeetCode）或写业务代码、Offer 薪资对比谈薪，且绝不配合编造虚假经历或虚假数据的造假面试辅导。
 ---
 
 # Mock Interview — 模拟面试与实战备考助手
@@ -88,13 +87,13 @@ description: >-
    - 输出拉开分差的六维评分（绝不敷衍全给 7–8 分，附非真实录用概率提示）+ 逐题**面试官内心视角回放** + 长在用户真实经历上的个性化示范改答 + 行动清单。
    - 将失分原题、脱稿关键字与高频表达毛病沉淀至 `~/.career-vault/interview-log.md`；下次开面自动检出 `待二刷` 项询问是否夹进本场二刷。
 2. **可选单文件 HTML / PDF 复盘报告（不含 Word `.docx`）**：
-   使用纯 Python 3 标准库脚本渲染并自检（以下 `scripts/*.py` 路径均相对于本技能安装目录；在其他工作目录调用时请补全绝对路径）：
+   使用纯 Python 3 标准库脚本渲染并自检（以下 `scripts/*.py` 路径均相对于本技能安装目录；跨系统调用时 macOS/Linux 用 `python3 ...`，Windows 用 `python ...` 或 `py -3 ...`，不依赖 POSIX shebang 直接执行；鸿蒙或无 Python 终端环境直接跳过脚本在对话内输出完整复盘）：
    ```bash
    python3 scripts/render_report.py --input <report.json> [--accent "#hex"] --output <out.html> [--json]
    python3 scripts/export_pdf.py --html <out.html> --pdf <out.pdf> [--preview-dir <dir>] [--json]
    python3 scripts/check_delivery.py --mode report --html <out.html> [--pdf <out.pdf>] [--json]
    ```
-   `export_pdf.py` 仅自动检测 Playwright Chromium / Chrome for Testing / WeasyPrint，**绝不启动系统 `/Applications/Google Chrome.app`**；无无头渲染器时平滑降级为浏览器打开 HTML 一键打印导出 A4 PDF。
+   `export_pdf.py` 仅自动检测 Playwright Chromium / Chrome for Testing / WeasyPrint，**绝不启动 Windows / macOS / Linux 系统自带 Google Chrome**；无无头渲染器时平滑降级为浏览器打开 HTML 一键打印导出 A4 PDF。
 3. **跨技能反哺闭环（以面修简 & 挖矿反哺）**：
    - 复盘中发现连追两层即卡壳的简历高危要点（**以面修简**）或口述冒出的真实高光细节（**挖矿反哺**）时，弹出简洁的「选项 + 自定义」确认卡（不泄露内部字段名）。
    - 用户确认后同时完成两步：① **直接在对话里提供可直接复制替换的干净简历纯文本片段**（即使未装 `resume-writer` 也能立刻手改）；② 将已确认项写入 `~/.career-vault/facts.yaml` 的 `resume_feedback_queue`（并同步更新 `confirmed_claims` / `pending_claims`），同时提示：如果你还安装了 `resume-writer` 技能，下次打开它时会自动读取这条待修清单，一键同步改写并重新排版导出。

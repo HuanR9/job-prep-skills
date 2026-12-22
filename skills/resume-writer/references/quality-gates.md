@@ -99,7 +99,7 @@ python3 scripts/export_pdf.py \
 ```
 
 **无头导出降级边界**：
-- `export_pdf.py` 仅自动检测 Playwright Chromium、Chrome for Testing 或 WeasyPrint，**绝不启动系统 `/Applications/Google Chrome.app`**。
+- `export_pdf.py` 仅自动检测 Playwright Chromium、Chrome for Testing 或 WeasyPrint，**绝不启动 Windows / macOS / Linux 系统自带 Google Chrome**。
 - 若脚本返回 `fallback: "browser_print"`（本机未装无头渲染器），平滑降级为交付单文件 HTML，指引用户在浏览器打开后点击顶部「导出 PDF」（纸张 A4、边距无、勾选背景图形），并如实告知本次仅完成了 HTML 级检查，不假装已经校验过 PDF。
 
 ---

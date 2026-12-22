@@ -463,11 +463,14 @@ def run_delivery_checks(
     if mode != "report":
         raise ValueError(f"Unsupported mode {mode!r}; mock-interview only supports 'report'")
 
+    html_path = html_path.expanduser()
+    pdf_path = pdf_path.expanduser() if pdf_path is not None else None
+
     checks: list[CheckResult] = []
     parser: ReportHTMLParser | None = None
     try:
         raw_bytes = html_path.read_bytes()
-        html_text = raw_bytes.decode("utf-8")
+        html_text = raw_bytes.decode("utf-8-sig")
     except OSError as exc:
         checks.append(CheckResult("html_file", "P0", "fail", f"Cannot read HTML file {html_path}: {exc}"))
         html_text = None
@@ -522,11 +525,18 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def ensure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    ensure_utf8_stdio()
     args = build_parser().parse_args(argv)
     report = run_delivery_checks(
-        html_path=args.html,
-        pdf_path=args.pdf,
+        html_path=args.html.expanduser(),
+        pdf_path=args.pdf.expanduser() if args.pdf else None,
         mode=args.mode,
         max_pages=args.max_pages,
     )

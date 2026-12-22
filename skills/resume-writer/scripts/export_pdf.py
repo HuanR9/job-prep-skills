@@ -26,8 +26,15 @@ from pathlib import Path
 from typing import Any
 
 FORBIDDEN_PATH_PATTERNS = (
+    # macOS system Chrome apps
     re.compile(r"/Applications/Google Chrome(?: Canary| Beta| Dev)?\.app(?:/|$)", re.IGNORECASE),
     re.compile(r"Google Chrome\.app/Contents/MacOS/Google Chrome$", re.IGNORECASE),
+    # Windows system Chrome installations
+    re.compile(r"(?:^|/)Program Files(?: \(x86\))?/Google/Chrome(?: Beta| Dev| SxS)?/Application/chrome\.exe$", re.IGNORECASE),
+    re.compile(r"/AppData/Local/Google/Chrome(?: Beta| Dev| SxS)?/Application/chrome\.exe$", re.IGNORECASE),
+    # Linux system Chrome installations
+    re.compile(r"(?:^|/)(?:usr/bin|usr/local/bin|opt/google/chrome[^/]*)/google-chrome(?:-stable|-beta|-unstable)?$", re.IGNORECASE),
+    re.compile(r"/opt/google/chrome/chrome$", re.IGNORECASE),
 )
 
 REVISION_RE = re.compile(r"(\d+)$")
@@ -99,6 +106,7 @@ def discover_cache_binaries(
         local_app_data = env_map.get("LOCALAPPDATA", "").strip()
         if local_app_data:
             roots.append(Path(local_app_data) / "ms-playwright")
+            roots.append(Path(local_app_data) / "puppeteer")
     else:
         roots = list(cache_roots)
 
@@ -112,6 +120,7 @@ def discover_cache_binaries(
             "chromium_headless_shell-*/chrome-headless-shell-*/chrome-headless-shell",
             "chromium_headless_shell-*/chrome-headless-shell-*/chrome-headless-shell.exe",
             "chrome-headless-shell/*/chrome-headless-shell-*/chrome-headless-shell",
+            "chrome-headless-shell/*/chrome-headless-shell-*/chrome-headless-shell.exe",
         ):
             shell_candidates.extend(root.glob(pattern))
         # Chrome for Testing patterns
@@ -121,6 +130,7 @@ def discover_cache_binaries(
             "chromium-*/chrome-win*/chrome.exe",
             "chrome/*/chrome-mac*/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
             "chrome/*/chrome-linux*/chrome",
+            "chrome/*/chrome-win*/chrome.exe",
         ):
             cft_candidates.extend(root.glob(pattern))
 
@@ -158,6 +168,8 @@ def _export_with_chromium_binary(binary_info: dict[str, str], html_path: Path, p
     cmd = [exe]
     if binary_info["kind"] == "chrome_for_testing":
         cmd.append("--headless=new")
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        cmd.append("--no-sandbox")
     cmd.extend(
         [
             "--disable-gpu",
@@ -312,6 +324,10 @@ def export_html_to_pdf(
 ) -> dict[str, Any]:
     """Attempt headless PDF export; return structured report (never raises on missing renderer)."""
     env_map = os.environ if env is None else env
+    html_path = html_path.expanduser()
+    pdf_path = pdf_path.expanduser()
+    if preview_dir is not None:
+        preview_dir = preview_dir.expanduser()
     html_abs = str(html_path.resolve())
     pdf_abs = str(pdf_path.resolve())
 
@@ -412,9 +428,20 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def ensure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    ensure_utf8_stdio()
     args = build_parser().parse_args(argv)
-    report = export_html_to_pdf(args.html, args.pdf, preview_dir=args.preview_dir)
+    report = export_html_to_pdf(
+        args.html.expanduser(),
+        args.pdf.expanduser(),
+        preview_dir=args.preview_dir.expanduser() if args.preview_dir else None,
+    )
 
     if args.as_json:
         print(json.dumps(report, ensure_ascii=False, indent=2))

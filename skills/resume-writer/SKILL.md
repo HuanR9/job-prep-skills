@@ -1,7 +1,6 @@
 ---
 name: resume-writer
-description: >-
-  面向求职者本人的跨平台通用写简历、改简历与投递优化助手，基于私有个人事实档案（默认 ~/.career-vault/facts.yaml）坚持真实、无空话、双轨交付。凡是求职者想要从零写简历、诊断或优化旧简历、按目标岗位 JD 定制投递版、压一页简历、重写地道英文简历、排版导出单文件视觉网页/PDF 或 ATS 筛选系统纯文本简历、写 Boss 直聘/猎头/内推开场白、清理简历空话或处理空窗期/外包/转行红旗，都务必启用本技能（即使用户只说“帮我改改简历”“把这份简历压成一页”“这句简历怎么写更有底气”或使用英文如 build/write/tailor resume, CV review, ATS resume, one-page resume, English resume rewrite）。不用于模拟面试、面经演练与面试复盘（此类请交由配套模拟面试技能）、招聘方起草 JD、批量筛选候选人简历、企业面试官培训 SOP、批量抓取招聘网站职位列表、Offer 薪资对比谈薪、纯算法刷题或写业务代码，且绝不配合编造虚假学历、工作经历或数据的造假请求。
+description: 面向求职者本人的跨平台通用写简历、改简历与投递优化助手，基于私有个人事实档案（默认 ~/.career-vault/facts.yaml）坚持真实、无空话、双轨交付。凡是求职者想要从零写简历、诊断或优化旧简历、按目标岗位 JD 定制投递版、压一页简历、重写地道英文简历、排版导出单文件视觉网页/PDF 或 ATS 筛选系统纯文本简历、写 Boss 直聘/猎头/内推开场白、清理简历空话或处理空窗期/外包/转行红旗，都务必启用本技能（即使用户只说“帮我改改简历”“把这份简历压成一页”“这句简历怎么写更有底气”或使用英文如 build/write/tailor resume, CV review, ATS resume, one-page resume, English resume rewrite）。不用于模拟面试、面经演练与面试复盘（此类请交由配套模拟面试技能）、招聘方起草 JD、批量筛选候选人简历、企业面试官培训 SOP、批量抓取招聘网站职位列表、Offer 薪资对比谈薪、纯算法刷题或写业务代码，且绝不配合编造虚假学历、工作经历或数据的造假请求。
 ---
 
 # Resume Writer — 真实、克制、双轨交付的写简历助手
@@ -93,13 +92,13 @@ description: >-
 
 ### 双轨交付（单文件视觉网页 + 筛选系统纯文本版，不含 Word `.docx`）
 
-使用纯 Python 3 标准库脚本渲染，避免手写大段 HTML 出错（下文 `scripts/*.py` 路径均相对于本技能安装目录，即 `SKILL.md` 所在文件夹；在其他工作目录调用时请补全绝对路径）：
+使用纯 Python 3 标准库脚本渲染，避免手写大段 HTML 出错（下文 `scripts/*.py` 路径均相对于本技能安装目录，即 `SKILL.md` 所在文件夹；跨系统调用时 macOS/Linux 用 `python3 ...`，Windows 用 `python ...` 或 `py -3 ...`，不依赖 POSIX shebang 直接执行；鸿蒙或无 Python 终端环境直接跳过脚本按纯对话输出 Markdown 与 ATS 纯文本）：
 
 1. **生成视觉版与筛选系统纯文本版（`ats`）**——视觉版支持 4 套克制主题（`minimal` 极简专业 / `classic` 经典商务 / `sidebar-navy` 深蓝双栏 / `editorial` 编辑杂志风），内置浏览器内点击改字、字距切换与一键导出 A4 真文字 PDF：
    ```bash
    python3 scripts/render_resume.py --input <data.json> --theme <minimal|classic|sidebar-navy|editorial|ats> [--accent "#hex"] --output <out.html> [--json]
    ```
-2. **可选本地 PDF 导出与整页预览**——仅自动检测 Playwright Chromium / Chrome for Testing / WeasyPrint，**绝不启动系统 `/Applications/Google Chrome.app`**；无渲染器时平滑降级为浏览器打开 HTML 一键打印导出 A4 PDF。若成功导出预览 PNG 且环境支持读图，先看图核查上下留白与分页平衡：
+2. **可选本地 PDF 导出与整页预览**——仅自动检测 Playwright Chromium / Chrome for Testing / WeasyPrint，**绝不启动 Windows / macOS / Linux 系统自带 Google Chrome**；无渲染器时平滑降级为浏览器打开 HTML 一键打印导出 A4 PDF。若成功导出预览 PNG 且环境支持读图，先看图核查上下留白与分页平衡：
    ```bash
    python3 scripts/export_pdf.py --html <in.html> --pdf <out.pdf> [--preview-dir <dir>] [--json]
    ```

@@ -846,17 +846,26 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def ensure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    ensure_utf8_stdio()
     args = build_parser().parse_args(argv)
+    input_path = args.input.expanduser()
+    output_path = args.output.expanduser()
     try:
-        raw_text = args.input.read_text(encoding="utf-8")
+        raw_text = input_path.read_text(encoding="utf-8-sig")
     except OSError as exc:
-        print(f"Error: cannot read input file {args.input}: {exc}", file=sys.stderr)
+        print(f"Error: cannot read input file {input_path}: {exc}", file=sys.stderr)
         return 1
     try:
         data = json.loads(raw_text)
     except json.JSONDecodeError as exc:
-        print(f"Error: invalid JSON in {args.input}: {exc}", file=sys.stderr)
+        print(f"Error: invalid JSON in {input_path}: {exc}", file=sys.stderr)
         return 1
 
     try:
@@ -866,16 +875,16 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     try:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(rendered, encoding="utf-8")
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(rendered, encoding="utf-8")
     except OSError as exc:
-        print(f"Error: cannot write output file {args.output}: {exc}", file=sys.stderr)
+        print(f"Error: cannot write output file {output_path}: {exc}", file=sys.stderr)
         return 1
 
     result = {
         "ok": True,
         "theme": args.theme,
-        "output": str(args.output.resolve()),
+        "output": str(output_path.resolve()),
         "bytes": len(rendered.encode("utf-8")),
     }
     if args.as_json:
