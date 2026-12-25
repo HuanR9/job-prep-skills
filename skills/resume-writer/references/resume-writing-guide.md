@@ -365,6 +365,6 @@ Hi [称呼]，打扰啦！想请您帮忙内推贵司的 [岗位名称 / 岗位�
   ```bash
   python3 scripts/render_resume.py --input <resume.json> --theme <minimal|classic|sidebar-navy|editorial|ats> [--accent "#hex"] --output <out.html> [--json]
   python3 scripts/export_pdf.py --html <out.html> --pdf <out.pdf> [--preview-dir <dir>] --json
-  python3 scripts/check_delivery.py --mode <resume|ats> --html <out.html> [--pdf <out.pdf>] --facts ~/.career-vault/facts.yaml [--max-pages 2] --json
+  python3 scripts/check_delivery.py --mode <resume|ats> --html <out.html> [--pdf <out.pdf>] [--facts ~/.career-vault/facts.yaml] [--max-pages 2] --json
   ```
 - 交付前对照 [quality-gates.md](quality-gates.md) 完成 P0/P1 内部复核；同步写入 `facts.yaml` 时可顺手为每条核心要点标注 `interview_risk`（`ace` / `deep_dive` / `minefield`），并在交付末尾用一句轻量提示告知用户可按需启用配套 `mock-interview` 技能做投前拆雷。

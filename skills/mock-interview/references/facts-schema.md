@@ -1,6 +1,6 @@
 # 个人私有事实档案与错题本规范（facts.yaml Schema）
 
-> `~/.career-vault/facts.yaml` 是 `mock-interview` 与 `resume-writer` 共享的**唯一事实源（Single Source of Truth）**，采用完全一致的 **13 键结构**。即使你从未安装 `resume-writer`，本技能也可以完全独立地初始化、读取与维护这份档案，同时无缝保留未来随时接入写简历技能的跨技能协同能力。
+> `~/.career-vault/facts.yaml` 是 `mock-interview` 与 `resume-writer` 约定共享的**本地事实源**，采用一致的 **13 键结构**。跨技能读取依赖两个宿主都能访问同一路径；Skill 本身不提供文件系统权限或后台同步。
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### 默认目录：`~/.career-vault/`
 
-个人档案默认存放在用户主目录的隐藏文件夹 `~/.career-vault/`，**与任何工作代码仓库物理隔离**：一方面防止个人信息、真实项目细节和面经复盘被误提交到公司或公开仓库；另一方面无论你切换哪个项目目录或 AI 工具（Antigravity / Claude Code / Codex / Cursor），都能自动续接同一份事实底稿、错题本和简历待修队列。
+个人档案默认存放在用户主目录的隐藏文件夹 `~/.career-vault/`，与工作代码仓库分开。它是普通本地文件，默认不加密，其中可能含有手机号、完整履历和面试记录。保存前提醒用户检查本机账户权限；共享设备上应限制目录与文件访问权限，或改用加密存储。换工具续接还要求新工具可访问同一路径。
 
 ```text
 ~/.career-vault/
@@ -22,9 +22,9 @@
 
 ### 独立建档与直奔面试延迟确认流程
 
-1. **自动检测续接**：会话开始先静默检查 `~/.career-vault/facts.yaml`（或用户本轮指定的自定义路径）与同级 `interview-log.md` 是否存在；存在则直接加载，不再重复询问路径。
+1. **检测续接**：只有在宿主提供本地读权限且用户请求使用档案时，才检查 `~/.career-vault/facts.yaml`（或用户提供的自定义路径）与同级 `interview-log.md`；存在则加载，不再重复询问路径。
 2. **直奔面试延迟建档**：若用户带着简历/背景和明确设定直接开练，且本地尚无 `facts.yaml`，**先不弹建档路径卡，直接开始第 1 题**；等面试结束准备保存 `interview-log.md` 或回写简历待修队列时，再一次性弹出路径确认卡（默认 `~/.career-vault/` / 自定义本地目录 / 本次不落盘）。
-3. **未装 `resume-writer` 时的独立初始化**：
+3. **未装 `resume-writer` 时的独立初始化**：仅在宿主有本地写权限且用户确认保存路径后执行。
    - 复制 [../templates/facts-template.yaml](../templates/facts-template.yaml) 的 13 键骨架到目标路径（默认 `~/.career-vault/facts.yaml`）。
    - 填写 `vault_meta`（`vault_path`、`created_at`、`updated_at`、`default_lang`），将用户本场提供的简历或口述背景按真实边界拆入 `profile`、`education`、`experience`、`projects` 等基础段；已确认事实写入 `confirmed_claims`，追问中口径存疑的条目写入 `pending_claims`，用户确认的改简历建议追加至 `resume_feedback_queue`。
 4. **纯对话无文件系统降级**：当宿主无本地读写权限时，在复盘末尾输出干净可读的 `interview-log.md` 片段、可复制的简历修改句与增量 YAML 块，方便用户自行留档。
@@ -68,7 +68,7 @@
 | `confirmed_claims` | list | 全部**已确认**的经历要点、成果陈述与定位总结（面试拆雷、项目深挖与示范改答的唯一事实来源） |
 | `pending_claims` | list | 全部**待核实**的模糊点、缺失数字与追问记录（严禁冒充确凿事实写入示范改答或简历） |
 | `display_preferences` | mapping | 全局展示偏好、风格设置与隐私过滤规则（含 `hidden_sections`、`hidden_entry_ids`） |
-| `resume_feedback_queue` | list | 跨技能闭环待处理队列：由 `mock-interview` 在用户确认后写入，`resume-writer` 启动时自动检出并询问是否应用 |
+| `resume_feedback_queue` | list | 跨技能待处理建议：宿主可写且用户确认保存后由 `mock-interview` 写入；用户请求续接且宿主可读时，`resume-writer` 检查并询问是否应用 |
 
 ---
 
@@ -111,7 +111,7 @@
 
 ### 3. 跨技能简历反馈队列（`resume_feedback_queue`）
 
-由 `mock-interview` 在面后复盘且**经用户明确确认**后追加，供 `resume-writer` 下次打开时自动检出：
+由 `mock-interview` 在面后复盘且**经用户明确确认保存**后追加；若后续 `resume-writer` 可访问此档案且用户请求续接，它会检查这些待处理项：
 
 ```yaml
 resume_feedback_queue:
@@ -140,7 +140,7 @@ resume_feedback_queue:
 1. **`action_verb_level`（动词贡献阶梯）**：`support`（协助/支持）< `participate`（参与/配合）< `own`（负责/独立完成）< `drive`（推动/协调落地）< `lead`（主导/统筹决策）。
 2. **`metric_status`（数字核验状态）**：`verified`（有据可查实数）/ `estimated`（用户认可的保守估算，保留“约/近/超”）/ `unverified`（记不清口径，禁止当实数用）/ `not_applicable`（交付物、范围或流程变化）。
 3. **`interview_risk`（面试火力等级）**：`ace`（核心王牌，主动展开）/ `deep_dive`（高频深挖，必追 2–3 层）/ `minefield`（易崩雷区，拆雷头号重点）。
-4. **`source`（事实来源）**：`user`（本人陈述/确认）/ `resume`（原简历文本）/ `artifact`（代码库、作品集、证书等可核验材料）/ `derived`（对已有事实的保守归纳）。
+4. **`source`（事实来源）**：`user`（本人陈述/确认）/ `resume`（原简历文本）/ `artifact`（代码库、作品集、证书等可核验材料）/ `derived`（对已有事实的保守归纳）。`source` 只说明素材来源；任何进入 `confirmed_claims` 的归纳仍需用户明确确认没有改变事实边界。
 
 ---
 
@@ -155,7 +155,7 @@ resume_feedback_queue:
 ### 2. `interview-log.md` 错题本结构概览
 
 与 `facts.yaml` 存放在同一目录（默认 `~/.career-vault/interview-log.md`），固定包含四个板块（完整 Markdown 模板与二刷机制见 [interview-report-and-loop.md](interview-report-and-loop.md)）：
-1. **历史场次总览**：日期、目标公司/岗位、模式与风格、综合分、录用建议、核心失分主题。
+1. **历史场次总览**：日期、目标公司/岗位、模式与风格、综合分、本次练习结论、核心失分主题。
 2. **待攻克弱项题库**：题号（`W-01`…）、记录日期、关联要点、原题、当场状态（`🚨 崩` / `⚠️ 一般`）、失分原因、5–7 个脱稿关键字、练习状态（`待二刷` / `已攻克`）。
 3. **反复出现的表达毛病**：累计出现次数与具体纠偏动作（如“前 40 秒绕背景不先给结论”）。
 4. **待补事实与知识清单**：需回查原始口径的条目与待补业务/反问功课。

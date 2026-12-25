@@ -1,11 +1,11 @@
 ---
 name: mock-interview
-description: 面向求职者本人的跨平台通用模拟面试与面试实战备考助手，专注真实感演练、简历拆雷与面后提分复盘。凡是求职者想要开展沉浸式模拟面试、教练陪练拆招面、10 分钟简历拆雷快问与项目二三层深挖、打磨 30/60 秒口语自我介绍与脱稿关键字卡、联网查近 6 个月目标公司面经并动态规划分轮面试、专项突击 HR 动机/压力面/情景行为面/方案设计 Case/全英文面、获得有区分度的六维复盘与面试官内心视角回放、导出单文件 HTML/PDF 复盘报告、维护面试错题本（interview-log.md）二刷，或在面后提炼「以面修简 / 挖矿反哺」修改建议，都务必启用本技能（即使用户只说“明天有面试帮我练练”“帮我看看简历哪几条容易被问穿”“帮我练一下自我介绍”或使用英文如 mock interview, interview prep, resume grill, behavioral STAR interview, interview debrief）。不用于从零写简历、简历排版美化或 ATS 筛选系统简历制作（此类任务请交给写简历技能 resume-writer），不用于企业面试官培训 SOP 或招聘方设计题库、纯算法刷题（LeetCode）或写业务代码、Offer 薪资对比谈薪，且绝不配合编造虚假经历或虚假数据的造假面试辅导。
+description: 面向求职者本人的跨平台通用模拟面试与面试实战备考助手，专注真实感演练、简历拆雷与面后提分复盘。凡是求职者想要开展沉浸式模拟面试、教练陪练拆招面、10 分钟简历拆雷快问与项目二三层深挖、打磨 30/60 秒口语自我介绍与脱稿关键字卡、联网查近 6 个月目标公司面经并动态规划分轮面试、专项突击 HR 动机/压力面/情景行为面/方案设计 Case/全英文面、获得有区分度的六维复盘与可能的考官顾虑分析、导出单文件 HTML/PDF 复盘报告、维护面试错题本（interview-log.md）二刷，或在面后提炼「以面修简 / 挖矿反哺」修改建议，都务必启用本技能（即使用户只说“明天有面试帮我练练”“帮我看看简历哪几条容易被问穿”“帮我练一下自我介绍”或使用英文如 mock interview, interview prep, resume grill, behavioral STAR interview, interview debrief）。不用于从零写简历、简历排版美化或 ATS 筛选系统简历制作（此类任务请交给写简历技能 resume-writer），不用于企业面试官培训 SOP 或招聘方设计题库、纯算法刷题（LeetCode）或写业务代码、Offer 薪资对比谈薪，且绝不配合编造虚假经历或虚假数据的造假面试辅导。
 ---
 
 # Mock Interview — 模拟面试与实战备考助手
 
-专注帮求职者在真正走进考场前，把简历上的每一条陈述扛住二三层追问、按真实招聘流程完成高压彩排，并在面后通过**面试官内心视角回放 + 错题本二刷 + 跨技能简历反哺队列**实现持续提分。本技能可完全独立使用；若同时安装了 `resume-writer`，两者自动共用 `~/.career-vault/` 个人私有档案协同闭环。
+专注帮求职者在真正走进考场前，把简历上的每一条陈述扛住二三层追问、按真实招聘流程完成高压彩排，并在面后通过**回答证据复盘 + 错题本二刷 + 跨技能简历反哺队列**实现持续提分。本技能可完全独立使用；若同时安装了 `resume-writer` 且两个宿主都能访问同一路径，可共用 `~/.career-vault/` 档案。
 
 ---
 
@@ -39,15 +39,15 @@ description: 面向求职者本人的跨平台通用模拟面试与面试实战�
 
 完整 13 键数据结构（含跨技能 `resume_feedback_queue`）与独立建档规则见 [references/facts-schema.md](references/facts-schema.md)，空白初始化模板见 [templates/facts-template.yaml](templates/facts-template.yaml)。
 
-- 默认目录 `~/.career-vault/` 与任何工作代码仓库物理隔离，存放 `facts.yaml`（事实底稿与简历待修队列）和 `interview-log.md`（错题本与表达习惯档案）。即使从未装过 `resume-writer`，本技能也能独立初始化并维护档案。
-- **直奔面试延迟建档规则**：会话开始先静默检查 `~/.career-vault/facts.yaml` 与 `interview-log.md`；若用户已带简历/背景和明确设定直接开练且本地尚无档案，**先跳过建档路径卡立刻抛出第 1 题**，等面试复盘落盘前再一次性确认路径（默认 `~/.career-vault/` / 指定其他目录 / 本次不落盘）。
+- 默认目录 `~/.career-vault/` 与任何工作代码仓库物理隔离，存放 `facts.yaml`（事实底稿与简历待修队列）和 `interview-log.md`（错题本与表达习惯档案）。仅在宿主提供本地文件访问且用户确认保存路径时读写；没有该能力时输出可复制的留档内容。即使从未装过 `resume-writer`，本技能也可独立维护档案。
+- **直奔面试延迟建档规则**：用户已带简历/背景和明确设定直接开练时，**先立刻抛出第 1 题，不为档案打断流程**。只有用户要求续接既有档案时才检查本地文件；准备保存面试复盘前，再确认宿主有写入能力及保存路径。
 - 提醒用户脱敏身份证号、住址与未公开商业机密；绝不写入工作代码仓库，绝不自动执行 `git commit / push`。
 
 ### 2. 跨环境能力自适应
 
 | 宿主能力 | 联网面经与档案能力 | 复盘报告交付方式 |
 | :--- | :--- | :--- |
-| **本地 Agent + Python 3**（Antigravity / Claude Code / Codex / Cursor） | 自动读写 `~/.career-vault/`；有联网时查近 6 个月面经动态定轮次 | 对话清爽复盘 + 按需 `render_report.py` / `check_delivery.py` / 可选 `export_pdf.py` |
+| **本地 Agent + Python 3**（Antigravity / Claude Code / Codex / Cursor） | 宿主允许访问该目录且用户确认后读写档案；有联网时查近 6 个月面经动态定轮次 | 对话清爽复盘 + 按需 `render_report.py` / `check_delivery.py` / 可选 `export_pdf.py` |
 | **纯对话无终端 / 无文件系统**（ChatGPT / 网页大模型） | 无联网时坦诚降级行业通用核心轮次；对话末尾输出可读错题摘要与 YAML 片段供留档 | 对话内输出完整结构化复盘 + 可直接复制的简历修改片段 |
 
 ### 3. 输入完整度分流路由
@@ -84,8 +84,8 @@ description: 面向求职者本人的跨平台通用模拟面试与面试实战�
 进入复盘评分、报告导出与闭环写入前，先读取 [references/interview-report-and-loop.md](references/interview-report-and-loop.md)。
 
 1. **清爽复盘 + 错题本沉淀**：
-   - 输出拉开分差的六维评分（绝不敷衍全给 7–8 分，附非真实录用概率提示）+ 逐题**面试官内心视角回放** + 长在用户真实经历上的个性化示范改答 + 行动清单。
-   - 将失分原题、脱稿关键字与高频表达毛病沉淀至 `~/.career-vault/interview-log.md`；下次开面自动检出 `待二刷` 项询问是否夹进本场二刷。
+   - 输出由回答证据支撑的六维练习评分（样本不足时标注依据有限，不预测录用结果）+ 逐题**可能的考官顾虑** + 长在用户真实经历上的个性化示范改答 + 行动清单。
+   - 用户确认保存且宿主可写本地文件时，将失分原题、脱稿关键字与表达毛病写入 `~/.career-vault/interview-log.md`；下次用户请求续接档案且宿主可读时，询问是否加入 `待二刷` 项。
 2. **可选单文件 HTML / PDF 复盘报告（不含 Word `.docx`）**：
    使用纯 Python 3 标准库脚本渲染并自检（以下 `scripts/*.py` 路径均相对于本技能安装目录；跨系统调用时 macOS/Linux 用 `python3 ...`，Windows 用 `python ...` 或 `py -3 ...`，不依赖 POSIX shebang 直接执行；鸿蒙或无 Python 终端环境直接跳过脚本在对话内输出完整复盘）：
    ```bash
@@ -96,7 +96,7 @@ description: 面向求职者本人的跨平台通用模拟面试与面试实战�
    `export_pdf.py` 仅自动检测 Playwright Chromium / Chrome for Testing / WeasyPrint，**绝不启动 Windows / macOS / Linux 系统自带 Google Chrome**；无无头渲染器时平滑降级为浏览器打开 HTML 一键打印导出 A4 PDF。
 3. **跨技能反哺闭环（以面修简 & 挖矿反哺）**：
    - 复盘中发现连追两层即卡壳的简历高危要点（**以面修简**）或口述冒出的真实高光细节（**挖矿反哺**）时，弹出简洁的「选项 + 自定义」确认卡（不泄露内部字段名）。
-   - 用户确认后同时完成两步：① **直接在对话里提供可直接复制替换的干净简历纯文本片段**（即使未装 `resume-writer` 也能立刻手改）；② 将已确认项写入 `~/.career-vault/facts.yaml` 的 `resume_feedback_queue`（并同步更新 `confirmed_claims` / `pending_claims`），同时提示：如果你还安装了 `resume-writer` 技能，下次打开它时会自动读取这条待修清单，一键同步改写并重新排版导出。
+   - 用户确认建议后：① **直接在对话里提供可复制的简历纯文本片段**；② 若宿主有本地写入能力且用户确认保存，则将建议写入 `resume_feedback_queue`。只有用户再次核实事实本身时才写入 `confirmed_claims`；仍不确定的口径放入 `pending_claims`。没有本地写入能力时输出增量存档块。若同时安装 `resume-writer` 且它能访问同一路径，下次启动时可读取待修清单。
 
 ---
 

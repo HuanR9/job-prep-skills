@@ -77,6 +77,31 @@ VOID_HTML_TAGS = {
 }
 
 VALID_MODES = ("resume", "ats")
+FACTS_REQUIRED_KEYS = {
+    "schema_version",
+    "vault_meta",
+    "profile",
+    "education",
+    "experience",
+    "projects",
+    "campus",
+    "skills",
+    "awards",
+    "confirmed_claims",
+    "pending_claims",
+    "display_preferences",
+}
+FACTS_LIST_KEYS = {
+    "education",
+    "experience",
+    "projects",
+    "campus",
+    "skills",
+    "awards",
+    "confirmed_claims",
+    "pending_claims",
+}
+FACTS_MAPPING_KEYS = {"vault_meta", "profile", "display_preferences"}
 
 
 @dataclass
@@ -425,6 +450,38 @@ def parse_facts_yaml(text: str) -> dict[str, Any]:
     return parsed if isinstance(parsed, dict) else {}
 
 
+def validate_facts_shape(facts: dict[str, Any]) -> list[str]:
+    """Check the supported facts.yaml top-level contract before trusting it."""
+    errors: list[str] = []
+    missing = sorted(FACTS_REQUIRED_KEYS - set(facts))
+    if missing:
+        errors.append("missing required top-level key(s): " + ", ".join(missing))
+    if "schema_version" in facts and not isinstance(facts["schema_version"], str):
+        errors.append("schema_version must be a string")
+
+    for key in FACTS_MAPPING_KEYS:
+        if key in facts and not isinstance(facts[key], dict):
+            errors.append(f"{key} must be a mapping")
+    for key in FACTS_LIST_KEYS:
+        if key in facts and not isinstance(facts[key], list):
+            errors.append(f"{key} must be a list")
+    if "resume_feedback_queue" in facts and not isinstance(facts["resume_feedback_queue"], list):
+        errors.append("resume_feedback_queue must be a list")
+
+    display_preferences = facts.get("display_preferences")
+    if isinstance(display_preferences, dict):
+        for key in ("hidden_sections", "hidden_entry_ids"):
+            if key in display_preferences and not isinstance(display_preferences[key], list):
+                errors.append(f"display_preferences.{key} must be a list")
+
+    for key in FACTS_LIST_KEYS | {"resume_feedback_queue"}:
+        value = facts.get(key)
+        if isinstance(value, list) and any(not isinstance(item, dict) for item in value):
+            errors.append(f"{key} entries must be mappings")
+
+    return errors
+
+
 # ========== Text Matching & PDF Extraction Helpers ==========
 
 def normalize_space(text: str) -> str:
@@ -737,9 +794,18 @@ def _check_hard_facts(
                 mismatches.append(f"hidden section '{sec}' was rendered")
                 continue
             for idx, entry_text in enumerate(rendered_list, start=1):
-                if not any(_entry_matches_fact_item(entry_text, fi, fields) for fi in visible_items):
+                matched_items = [fi for fi in visible_items if _entry_matches_fact_item(entry_text, fi, fields)]
+                if not matched_items:
                     snippet = entry_text[:48]
                     mismatches.append(f"{sec}[{idx}] unmatched/tampered: {snippet!r}")
+                elif sec == "education" and re.search(r"\bGPA\s*[:：]", entry_text, re.IGNORECASE):
+                    source_gpas = [
+                        str(fi.get("gpa")).strip()
+                        for fi in matched_items
+                        if fi.get("gpa") is not None and str(fi.get("gpa")).strip()
+                    ]
+                    if source_gpas and not any(contains_fact(entry_text, gpa) for gpa in source_gpas):
+                        mismatches.append(f"education[{idx}].gpa does not match facts.yaml")
         elif not rendered_sections and (always_fallback or sec in rendered_sections):
             for item in visible_items:
                 for field in fields:
@@ -927,6 +993,21 @@ def run_delivery_checks(
         try:
             facts_text = facts_path.read_text(encoding="utf-8-sig")
             facts_data = parse_facts_yaml(facts_text)
+            schema_errors = validate_facts_shape(facts_data)
+            if schema_errors:
+                checks.append(
+                    CheckResult(
+                        "facts_schema",
+                        "P0",
+                        "fail",
+                        "facts.yaml is not a supported archive: " + "; ".join(schema_errors),
+                    )
+                )
+                facts_data = None
+            else:
+                checks.append(
+                    CheckResult("facts_schema", "P0", "pass", "facts.yaml top-level structure is supported")
+                )
         except OSError as exc:
             checks.append(CheckResult("facts_file", "P0", "fail", f"Cannot read facts file {facts_path}: {exc}"))
 
@@ -944,6 +1025,16 @@ def run_delivery_checks(
 
     if html_text is not None:
         parser, visible_text = check_html(html_text, mode=mode, facts=facts_data, checks=checks)
+
+    if facts_path is None:
+        checks.append(
+            CheckResult(
+                "hard_facts_unverified",
+                "P1",
+                "warn",
+                "No facts.yaml supplied; identity, hidden-entry, and claim-source checks were not performed",
+            )
+        )
 
     if pdf_path is not None:
         check_pdf(

@@ -140,7 +140,7 @@ display_preferences:
   privacy_notes: []
 
 resume_feedback_queue: []
-# 由模拟面试技能写入的跨技能闭环待处理项，写简历技能启动时自动检查并询问用户是否应用：
+# 仅在用户请求续接档案、宿主可读且用户确认保存后维护；写简历技能可询问是否应用：
 # resume_feedback_queue:
 #   - feedback_id: "fb-01"
 #     kind: "downgrade_or_remove"      # downgrade_or_remove | gold_mine | clarify_metric

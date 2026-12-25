@@ -45,17 +45,17 @@ description: 面向求职者本人的跨平台通用写简历、改简历与投�
 
 完整 13 键数据结构、字段展示权限与 `resume_feedback_queue` 消费规范见 [references/facts-schema.md](references/facts-schema.md)，空白初始化模板见 [templates/facts-template.yaml](templates/facts-template.yaml)。
 
-- 默认目录 `~/.career-vault/` 与任何工作代码仓库物理隔离，存放 `facts.yaml`（唯一事实底稿）与 `versions/<company-role>/`（按岗位独立存档）。
+- 默认目录 `~/.career-vault/` 与工作代码仓库分开，存放 `facts.yaml`（事实底稿）与 `versions/<company-role>/`（按岗位存档）；它是未加密的普通本地文件。只有宿主有访问权限且用户请求使用档案时才读取，写入前确认保存路径与内容。
 - **启动两步检查**：
-  1. 先检查 `~/.career-vault/facts.yaml`（或用户指定的自定义路径）是否存在；首次建档时用 1 张决策卡确认路径（默认 `~/.career-vault/` / 自定义本地路径 / 仅在本次对话内存维护不落盘）。
-  2. 若档案已存在，检查 `resume_feedback_queue` 中是否有 `status: "open"` 的待处理项（由配套模拟面试技能写入的“以面修简”降级/澄清建议或“挖矿反哺”新增亮点）。如有，用自然中文（不暴露底层字段名）弹出「闭环建议确认卡」让用户决定逐条应用、跳过或忽略；用户确认后更新 `confirmed_claims` 并将对应项状态改为 `applied` 或 `dismissed`。
+  1. 若用户请求续接档案且宿主允许本地访问，再检查 `~/.career-vault/facts.yaml`（或用户指定的自定义路径）；首次建档或首次写入时用 1 张决策卡确认路径（默认 `~/.career-vault/` / 自定义本地路径 / 仅在本次对话内存维护不落盘）。
+  2. 若档案已存在，检查 `resume_feedback_queue` 中是否有 `status: "open"` 的待处理项。如有，用自然中文弹出「闭环建议确认卡」让用户决定逐条应用、跳过或忽略。应用前核实事实与措辞；只有经用户确认的事实才更新 `confirmed_claims`，不确定内容留在 `pending_claims`，再更新对应队列状态。
 - 提醒用户脱敏身份证号、住址、客户机密与未公开数据；绝不把个人档案写入工作代码库，也不自动执行 `git commit / push`。
 
 ### 2. 跨环境能力自适应
 
 | 宿主能力 | 简历渲染与校验 | 档案维护方式 |
 | :--- | :--- | :--- |
-| **本地 Agent + Python 3**（Antigravity / Claude Code / Codex / Cursor） | 走 `scripts/render_resume.py` + `scripts/check_delivery.py`，可选 `scripts/export_pdf.py` | 自动读写 `~/.career-vault/facts.yaml` 与 `versions/<company-role>/` |
+| **本地 Agent + Python 3**（Antigravity / Claude Code / Codex / Cursor） | 走 `scripts/render_resume.py` + `scripts/check_delivery.py`，可选 `scripts/export_pdf.py` | 宿主允许访问且用户确认后读写 `~/.career-vault/facts.yaml` 与 `versions/<company-role>/` |
 | **纯对话无终端 / 无文件系统**（ChatGPT / 网页大模型） | 输出干净 Markdown 简历 + 筛选系统纯文本版，并附本地渲染命令说明 | 对话中维护可读 `facts.yaml` 供用户留档，下次贴回即可续接 |
 
 ### 3. 输入完整度分流路由
@@ -109,13 +109,13 @@ description: 面向求职者本人的跨平台通用写简历、改简历与投�
 
 ### 定稿后的可选衔接（跨技能协同）
 简历定稿同步写入 `facts.yaml` 时，顺手为每条核心要点标出面试火力等级（`ace` 核心王牌 / `deep_dive` 高频深挖 / `minefield` 易崩雷区）。
-交付末尾可用一句轻量提示告知用户：如果想投前做 10 分钟「简历拆雷快问」或实战演练，可直接启用配套的 `mock-interview` 技能，它会复用同一份 `~/.career-vault/facts.yaml`，面试中发现的降级项或新增真亮点也会通过 `resume_feedback_queue` 在下次写简历启动时自动提醒应用。
+交付末尾可用一句轻量提示告知用户：如果想投前做 10 分钟「简历拆雷快问」或实战演练，可启用配套的 `mock-interview`。若两个宿主都可访问同一路径，面试建议可保存到 `resume_feedback_queue`，下次用户选择续接档案时再由 `resume-writer` 提示处理。
 
 ---
 
 ## 五、交付前质量闸门与按需加载索引
 
-任何视觉版或 ATS 简历交付前，先按 [references/quality-gates.md](references/quality-gates.md) 在内部核对 P0/P1 清单与两张覆盖矩阵（JD→简历、Claim→证据），有终端环境必跑 `scripts/check_delivery.py --mode resume|ats`。只有 `Pass` 或透明标明缺口的 `Pass with gaps` 才能交付；任一 P0 失败（造假、背调硬信息被改、待确认内容或隐藏项混入、内部标签泄露、ATS 破单栏）立即阻断修正。自检在内部执行，不把检查过程和机器腔写进成品。
+任何视觉版或 ATS 简历交付前，先按 [references/quality-gates.md](references/quality-gates.md) 在内部核对 P0/P1 清单与两张覆盖矩阵（JD→简历、Claim→证据），有终端环境必跑 `scripts/check_delivery.py --mode resume|ats`。脚本检查结构及部分硬信息；它不证明每条要点都来自已确认事实，因此必须逐条做语义核验。档案可用时传入 `--facts`；没有档案时明确说明事实校验未执行。只有 `Pass` 或透明标明缺口的 `Pass with gaps` 才能交付。
 
 | 文件 | 何时读取或调用 |
 | :--- | :--- |

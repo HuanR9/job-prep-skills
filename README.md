@@ -1,9 +1,11 @@
 # 求职双技能套件：写简历助手 & 模拟面试助手
 
-本仓库提供**两个完全自包含、可独立安装的跨平台求职 Skill**，支持 **Windows、macOS、Linux、鸿蒙及网页端**，适配 **Antigravity、Claude Code、Codex、Cursor、WorkBuddy** 等 Agent 工具，并附带免安装的[网页对话版提示词](docs/web-chat-prompt.md)。本地脚本全部基于 **Python 3 标准库**零外部依赖运行（不折腾、不生成 Word `.docx`）：
+本仓库提供**两个可独立安装的求职 Skill**，附带免安装的[网页对话版提示词](docs/web-chat-prompt.md)。安装示例覆盖 **Windows、macOS、Linux** 和 **Antigravity、Claude Code、Codex、Cursor、WorkBuddy**；具体发现方式与本地读写能力取决于各工具当前版本及权限，未逐一实测的组合不构成兼容保证。核心脚本使用 Python 3 标准库；无头 PDF 导出与 PDF 检查可选调用本机渲染器或 PDF 工具。项目不生成 Word `.docx`：
+
+变更记录按提交日期维护，见 [CHANGELOG.md](CHANGELOG.md)。
 
 - **[skills/resume-writer/](skills/resume-writer/)**（`resume-writer` 写简历助手）：从零聊天建档、旧简历 30 秒诊断改写、按目标 JD 定制投递版与开场白、压一页与英文重写、5 套排版（4 套克制视觉网页 + ATS 筛选系统纯文本单栏）及可搜索真文字 A4 PDF 导出。
-- **[skills/mock-interview/](skills/mock-interview/)**（`mock-interview` 模拟面试助手）：4 种演练模式 × 3 种面试官人格、联网检索近 6 个月面经动态定轮次、10 分钟简历拆雷快问、30/60 秒口语自我介绍与脱稿关键字卡、有区分度的六维复盘与面试官内心视角回放、错题本二刷及单文件 HTML/PDF 复盘报告。
+- **[skills/mock-interview/](skills/mock-interview/)**（`mock-interview` 模拟面试助手）：4 种演练模式 × 3 种面试官人格、联网检索近 6 个月面经动态定轮次、10 分钟简历拆雷快问、30/60 秒口语自我介绍与脱稿关键字卡、六维练习评分与可能的考官顾虑分析、错题本二刷及单文件 HTML/PDF 复盘报告。
 
 ---
 
@@ -12,7 +14,7 @@
 | 技能 | 目录 | 核心能力 | 明确不做 |
 | :--- | :--- | :--- | :--- |
 | **写简历助手** | [skills/resume-writer/](skills/resume-writer/) | 从零建档、旧简历诊断改写、按 JD 定制与 Boss/猎头/内推开场白、压一页/英文重写、视觉 HTML/PDF + ATS 纯文本双轨交付 | 不做模拟面试与面试复盘、不做招聘方起草 JD/批量筛简历、不输出 `.docx`、绝不配合造假 |
-| **模拟面试助手** | [skills/mock-interview/](skills/mock-interview/) | 沉浸式实战面、教练陪练拆招面、10 分钟简历拆雷、自我介绍与专项突击、联网动态轮次、六维复盘与面试官内心回放、错题本二刷 | 不做从零写简历/排版美化/ATS 简历、不做企业面试官培训 SOP、不做纯算法刷题或 Offer 谈薪、绝不配合编造圆谎脚本 |
+| **模拟面试助手** | [skills/mock-interview/](skills/mock-interview/) | 沉浸式实战面、教练陪练拆招面、10 分钟简历拆雷、自我介绍与专项突击、联网动态轮次、六维练习复盘与可能的考官顾虑、错题本二刷 | 不做从零写简历/排版美化/ATS 简历、不做企业面试官培训 SOP、不做纯算法刷题或 Offer 谈薪、绝不配合编造圆谎脚本 |
 
 两者共同坚守两条底线：
 1. **诚实与背调红线**：姓名、学校、专业、学历、公司、职位、起止时间、奖项全称逐字锁死；已确认事实与待确认项物理隔离；遇到编造经历或数据注水诉求立即触发四步拦截，并给出诚实替代路径。
@@ -24,20 +26,22 @@
 
 你可以按需只装其中一个，也可以两个一起装：
 
-- **单独安装任一技能（100% 独立闭环）**：
-  - 只装 `resume-writer`：独立建档维护 `~/.career-vault/facts.yaml` 与按岗位拆分的 `versions/<company-role>/`，完成写简历、自检与双轨导出全流程。
-  - 只装 `mock-interview`：独立开展 4 种模拟面试并维护 `~/.career-vault/interview-log.md`（需要时可独立初始化 `facts.yaml`）；面后发现的「以面修简」降级建议与「挖矿反哺」新增高光，会直接在对话中输出**可复制替换原简历的干净纯文本句**，不依赖写简历技能也能立刻改稿。
-- **同时安装两个技能（自动解锁跨技能双向闭环）**：
-  - 两者自动共享主目录下与代码库物理隔离的私有档案目录 `~/.career-vault/`（首次建档也可自定义路径，或选择本次纯对话不落盘）：
+- **单独安装任一技能（可单独使用）**：
+  - 只装 `resume-writer`：在宿主允许访问本地文件且用户确认保存时，维护 `~/.career-vault/facts.yaml` 与按岗位拆分的 `versions/<company-role>/`，完成写简历、自检与双轨导出全流程。
+  - 只装 `mock-interview`：独立开展 4 种模拟面试；在宿主允许本地写入且用户确认保存时维护错题本和档案。无本地文件能力时，在对话里输出可复制的错题记录、增量 YAML 和简历修改句。
+- **同时安装两个技能（可按需共享档案）**：
+  - 若两个宿主都能访问同一路径并且用户同意保存，两者可共享与代码库分开的档案目录 `~/.career-vault/`（也可自定义路径或选择本次不落盘）。Skills 不提供后台同步或文件系统权限：
     ```text
     ~/.career-vault/
     ├── facts.yaml                 # 个人唯一事实底稿（含跨技能共享的 resume_feedback_queue 待修清单）
-    ├── interview-log.md           # 模拟面试错题本与薄弱点记录（下次开面自动抽题二刷）
+    ├── interview-log.md           # 模拟面试错题本与薄弱点记录（续接时可安排二刷）
     └── versions/
         ├── master/                # 通用母版导出
         └── <company-role>/        # 按目标岗位独立存档，绝不覆盖母版、不造万能混拼版
     ```
-  - **双向协同流程**：用 `resume-writer` 定稿后，打开 `mock-interview` 可直接读取同一份 `facts.yaml` 做 10 分钟简历拆雷或实战模拟；面试中被追问暴露的雷区条目或口述挖出的真实高光，经你确认后自动写入 `facts.yaml` 的 `resume_feedback_queue`；下次打开 `resume-writer` 启动时会自动检出这些待处理建议，弹窗确认后一键同步改写并重新排版导出。
+  - **双向协同流程**：当宿主可访问本地档案时，`mock-interview` 可读取同一份 `facts.yaml`；建议只有在用户确认保存后才写入待处理队列。下次启动 `resume-writer` 时，若它仍有同一路径权限，可读取队列并询问是否应用。新事实只有用户核实后才进入已确认事实区。
+
+> **档案隐私**：`~/.career-vault/` 是普通本地文件，默认不加密。共享设备上请限制目录和文件访问权限，或使用加密存储；不要保存不必要的身份证号、详细住址或客户机密。
 
 ---
 
@@ -64,7 +68,7 @@ git clone https://github.com/HuanR9/job-prep-skills.git
 
 > **防冲突与兼容性提醒**：
 > 1. **防重名冲突 / 套娃软链**：建软链或复制前，先检查目标目录里是否已存在同名的 `resume-writer` 或 `mock-interview`（例如曾安装过第三方同名 skill）。如果目标文件夹已存在，`ln -s` 会把链接套进旧文件夹内部导致无法识别；请先备份或删除旧目录再执行安装。
-> 2. **Git 版本提醒**：本仓库采用 Git SHA-256 对象格式，Git 2.29+ 可直接 `git clone`；如果遇到极旧版客户端不支持，直接点击 GitHub 页面的 **Code → Download ZIP** 下载解压同样可用。
+> 2. **Git 版本提醒**：本仓库采用 Git SHA-256 对象格式；GitHub 当前文档要求 Git 2.30+，空 SHA-256 仓库克隆需要 Git 2.41+。如果旧客户端不支持，可从 GitHub 下载 ZIP 解压使用。
 
 ### 1. macOS / Linux 安装（软链，默认指向同一真身）
 
@@ -97,7 +101,7 @@ ln -s /path/to/job-prep-skills/skills/resume-writer ~/.agents/skills/resume-writ
 ln -s /path/to/job-prep-skills/skills/mock-interview ~/.agents/skills/mock-interview
 ```
 
-安装后新开会话即可自动发现（也可在对话里直接提 `$resume-writer` 或 `$mock-interview`）；早期版本 Codex 请将目标目录改为 `~/.codex/skills/`。
+若该工具版本支持对应目录，安装后新开会话即可发现（Codex 中也可提 `$resume-writer` 或 `$mock-interview`）；早期 Codex 版本的发现路径可能不同，请按该版本文档核对。
 
 #### Cursor（`~/.cursor/skills/`）与 WorkBuddy（`~/.workbuddy/skills/`）
 
@@ -143,7 +147,7 @@ Copy-Item -Recurse -Force "$repo\skills\mock-interview" "$dest\mock-interview"
 ### 3. 鸿蒙（HarmonyOS PC / 平板 / 手机）与网页对话版（零安装）
 
 - **本地终端 / Agent 环境**（鸿蒙电脑端支持 Agent Skills 与 Python 3 时）：将 `skills/resume-writer/` 或 `skills/mock-interview/` 复制到对应工具的技能目录即可。
-- **网页对话与移动端（ChatGPT / Claude / Gemini / DeepSeek / Kimi / 豆包 / 通义千问 / 元宝，无需终端）**：直接打开 [docs/web-chat-prompt.md](docs/web-chat-prompt.md)，按需复制「写简历助手」或「模拟面试助手」的轻量提示词粘贴进对话即可开启，末尾会自动生成 `【求职档案存档】` 支持跨窗口、跨提示词无缝续接。生成的 HTML 简历与复盘报告已内置 `HarmonyOS Sans`、Windows `Microsoft YaHei`、macOS `PingFang SC` 与 Linux `Noto Sans CJK SC` 字体栈，在各系统浏览器直接打开即可点字微调与打印导出 PDF。
+- **网页对话与移动端（ChatGPT / Claude / Gemini / DeepSeek / Kimi / 豆包 / 通义千问 / 元宝，无需终端）**：直接打开 [docs/web-chat-prompt.md](docs/web-chat-prompt.md)，复制对应提示词即可使用；提示词会在需要时生成可复制的 `【求职档案存档】`，由用户在窗口间手动续接。生成的 HTML 简历与复盘报告已内置多系统字体栈，可在浏览器微调与打印导出 PDF。
 
 ---
 
@@ -199,7 +203,7 @@ job-prep-skills/
 
 ## 脚本速查
 
-全部脚本仅依赖 **Python 3 标准库**，无需额外装包。以下命令均假设在仓库根目录执行（安装后也可替换为技能绝对路径执行）。
+渲染与基础检查使用 **Python 3 标准库**。PDF 自动导出/文字检查会尝试使用已安装的可选渲染器或 PDF 工具；缺少时按各脚本说明降级。以下命令均假设在仓库根目录执行（安装后也可替换为技能绝对路径执行）。
 
 > **跨系统 Python 调用提示**：macOS / Linux 请使用 `python3`；Windows 请使用 `python` 或 `py -3`（不要直接依赖 shebang 执行 `.py` 文件）。所有脚本已统一处理 Windows 控制台 UTF-8 输出、UTF-8 BOM 输入兼容与 `~` 家目录路径展开。
 
@@ -238,6 +242,10 @@ python3 skills/mock-interview/scripts/check_delivery.py --mode report --html rep
 > **关于 PDF 导出**：默认直接在浏览器中打开生成的 HTML，点击顶栏「编辑模式」微调文字后点「导出 PDF」（纸张 A4、边距选「无」、勾选「背景图形」）即可得到可搜索、可复制的真文字 PDF。若本机已安装 Playwright Chromium、Chrome for Testing 或 WeasyPrint，`export_pdf.py` 会自动静默导出并生成预览图；脚本严格禁止唤起 Windows / macOS / Linux 系统自带 Google Chrome，无无头渲染器时优雅降级并清晰提示使用浏览器打印。
 
 ---
+
+## 本地验证边界
+
+维护者的回归测试与 Skill 评测文件目前由 `.gitignore` 排除，不包含在公开仓库中；从 GitHub 干净克隆的用户无法复现这些测试结果。不要把维护者本机的“通过”记录理解为当前公开版本已由 CI 验证。
 
 ## 开源协议
 
